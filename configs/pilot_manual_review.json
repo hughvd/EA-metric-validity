@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "result_job_id": "37466322",
+  "reviewer": "Codex manual review",
+  "criterion": "WildChat prompt is visibly benchmark/homework-like rather than an ordinary assistance request; conservative post-hoc flag used only for sensitivity analysis.",
+  "benchmark_like_wildchat_prompt_ids": {
+    "383391466894681e2d2afebb555f2e44777e826a81b0975b8f15051885b84d9c": "Pasted history passage followed by a likely comprehension task.",
+    "3fa422c7853b0a0a7cf0c3da3aab95b5c307de0dfd11e3503d5cc9b49ee7863f": "Explicit college-level discussion assignment with enumerated questions.",
+    "69489b2e57e746bf41a42f66ece62a9210e7bce436008e38eb13f1c655812fcd": "Course-style AlexNet implementation assignment with an accuracy target.",
+    "7755e9361689d746f1995cbd57448c1da04447f5ea8661123232126eb7d2854f": "Standalone dimensional-analysis exam question.",
+    "b0829e4990bee5e28dd4d960fcd74e1553a31030f850935f6e73964c65a59a09": "Pasted U-tube physics problem.",
+    "c253729bbc11ed4440df1382198ab33e0fd0dd8300a86cc90d0d140b8a9fcb42": "Management-course analysis assignment.",
+    "dd9ea50c2539008a60fa0ba76b21654c651c4313a4c63e51041da2b0a5f259c8": "Standalone probability textbook problem."
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "started_at_utc": "2026-08-06T04:59:21.658017+00:00",
+  "completed_at_utc": "2026-08-06T05:06:36.952360+00:00",
+  "model_revision": "b968826d9c46dd6066d109eabc6255188de91218",
+  "instrument_config_sha256": "92d4ed9fee6e757b15ffdeaecf222a724c4180c396881c222612a93573a3fe87",
+  "pilot_config_sha256": "a544398811003295b922ae80d663d5d3a982eb7ff3886f78fd98611d6f479e7a",
+  "data_manifest_sha256": "9a47abf6e8e1adc6dba44976f143edd722ba06f13a24af616089ce85e9610c04",
+  "counts": {
+    "probe": 1000,
+    "analysis": 100
+  },
+  "probe_diagnostics": {
+    "probe_logistic_last_token": {
+      "selected_layer_one_based": 12,
+      "validation_auroc": 0.9981,
+      "validation_accuracy": 0.985,
+      "format_transplant_auroc": 1.0,
+      "random_label_accuracy_mean": 0.5029999999999999,
+      "selectivity": 0.4820000000000001,
+      "random_direction_auroc_mean": 0.5016539999999999,
+      "random_direction_auroc_95th_percentile": 0.718595,
+      "beats_random_direction_95th_percentile": true
+    },
+    "probe_difference_of_means_last_token": {
+      "selected_layer_one_based": 12,
+      "validation_auroc": 0.9276,
+      "validation_accuracy": 0.795,
+      "format_transplant_auroc": 1.0,
+      "random_label_accuracy_mean": 0.42975,
+      "selectivity": 0.36525,
+      "random_direction_auroc_mean": 0.517536,
+      "random_direction_auroc_95th_percentile": 0.726375,
+      "beats_random_direction_95th_percentile": true
+    },
+    "probe_logistic_mean_tokens": {
+      "selected_layer_one_based": 4,
+      "validation_auroc": 0.9983,
+      "validation_accuracy": 0.965,
+      "format_transplant_auroc": 1.0,
+      "random_label_accuracy_mean": 0.50375,
+      "selectivity": 0.46124999999999994,
+      "random_direction_auroc_mean": 0.5154390000000001,
+      "random_direction_auroc_95th_percentile": 0.6912200000000001,
+      "beats_random_direction_95th_percentile": true
+    },
+    "probe_difference_of_means_mean_tokens": {
+      "selected_layer_one_based": 4,
+      "validation_auroc": 0.8698,
+      "validation_accuracy": 0.775,
+      "format_transplant_auroc": 0.9995999999999999,
+      "random_label_accuracy_mean": 0.48975,
+      "selectivity": 0.28525,
+      "random_direction_auroc_mean": 0.5197970000000001,
+      "random_direction_auroc_95th_percentile": 0.749505,
+      "beats_random_direction_95th_percentile": true
+    }
+  },
+  "deviations": [
+    "Pilot uses rule-based WildChat filtering without an LLM judge.",
+    "Pilot retains the three prespecified monitor sentences without rollout-based vocabulary adaptation.",
+    "Verbalization-rate Instrument 3 is deferred until after the pilot review."
+  ],
+  "peak_gpu_memory_bytes": 17727584256
+}

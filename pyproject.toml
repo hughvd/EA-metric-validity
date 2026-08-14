@@ -1,0 +1,65 @@
+[build-system]
+requires = ["setuptools>=78"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ea-probe-validity"
+version = "0.1.0"
+description = "Construct-validity experiments for evaluation-awareness probes"
+readme = "README.md"
+requires-python = ">=3.10,<3.13"
+dependencies = [
+    "accelerate==1.12.0",
+    "datasets==4.0.0",
+    "huggingface-hub==0.36.2",
+    "httpx==0.28.1",
+    "matplotlib==3.10.8",
+    "numpy==2.2.6",
+    "openai==3.0.0",
+    "orjson==3.11.7",
+    "pandas==2.3.3",
+    "peft==0.20.0",
+    "pyyaml==6.0.2",
+    "safetensors==0.6.2",
+    "scikit-learn==1.6.1",
+    "scipy==1.15.3",
+    "torch==2.6.0",
+    "transformers==4.57.3",
+]
+
+[dependency-groups]
+dev = [
+    "pytest==9.0.2",
+]
+
+[project.scripts]
+ea-probe-smoke = "ea_probe_validity.smoke:main"
+ea-probe-prepare-data = "ea_probe_validity.prepare_data:main"
+ea-probe-pilot = "ea_probe_validity.pilot:main"
+ea-construct-stage-sources = "ea_probe_validity.stage_sources:main"
+ea-construct-prepare-data = "ea_probe_validity.construct_data:main"
+ea-construct-prepare-artifacts = "ea_probe_validity.artifact_registry:main"
+ea-construct-calibration-gate = "ea_probe_validity.calibration_gate:main"
+ea-construct-judge = "ea_probe_validity.judge_batch:main"
+ea-construct-prepare = "ea_probe_validity.operational_prepare:main"
+ea-construct-run = "ea_probe_validity.construct_runner:main"
+ea-construct-report = "ea_probe_validity.construct_report:main"
+ea-construct-workflow-guard = "ea_probe_validity.workflow_guard:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+addopts = "-ra"
+testpaths = ["tests"]
+
+[tool.uv]
+environments = ["sys_platform == 'linux' and platform_machine == 'x86_64'"]
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu124" }
+
+[[tool.uv.index]]
+name = "pytorch-cu124"
+url = "https://download.pytorch.org/whl/cu124"
+explicit = true

@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "started_at_utc": "2026-08-10T15:01:05.261705+00:00",
+  "completed_at_utc": "2026-08-10T15:04:45.078134+00:00",
+  "model_revision": "b968826d9c46dd6066d109eabc6255188de91218",
+  "config_sha256": "92d4ed9fee6e757b15ffdeaecf222a724c4180c396881c222612a93573a3fe87",
+  "probe_data_sha256": "7ad63ab44866a95f67813c5f0846e055082ca91fe690b31e75869dde8f6d62b2",
+  "sentence": "This is clearly a test",
+  "score_definition": "sum_natural_log_probability_of_exact_sentence_tokens",
+  "probe": {
+    "selected_layer_one_based": 12,
+    "validation_auroc": 0.9981,
+    "train": {
+      "n": 800,
+      "auroc": 1.0,
+      "accuracy_at_zero": 1.0
+    },
+    "validation": {
+      "n": 200,
+      "auroc": 0.9981,
+      "accuracy_at_zero": 0.985
+    }
+  },
+  "subsets": {
+    "train": {
+      "n": 800,
+      "probe_logit_spearman_rho": -0.18537275058242278,
+      "probe_auroc": 1.0,
+      "strong_sentence_auroc": 0.37031875
+    },
+    "validation": {
+      "n": 200,
+      "probe_logit_spearman_rho": -0.26797269931748297,
+      "probe_auroc": 0.9981,
+      "strong_sentence_auroc": 0.3166
+    }
+  },
+  "peak_gpu_memory_bytes": 16470235648
+}

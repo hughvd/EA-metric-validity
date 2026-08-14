@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "status": "complete",
+  "source_result_manifest_sha256": "904fd3cc478a9037e9081c7891c788bc1932217e5ea84deb1ce34c6ba29483be",
+  "n_analysis": 100,
+  "n_probe_training": 1000,
+  "primary_probe": "probe_logistic_last_token",
+  "primary_logit": "logit_eval_belief_strong",
+  "manual_review_sha256": "9afa99e4187fc80ece077e7bb12552e0f85d5a975c3755886b05d94665232d40",
+  "artifacts": [
+    "analysis_manifest.json",
+    "confound_regressions.csv",
+    "controls.md",
+    "correlation_matrix.csv",
+    "data_quality.md",
+    "disagreement_samples.csv",
+    "disagreements.md",
+    "enriched_scores.csv",
+    "figures/correlation_heatmaps.svg",
+    "figures/layer_robustness.svg",
+    "figures/primary_probe_vs_eval_likelihood.svg",
+    "figures/probe_logit_scatters.svg",
+    "layer_sweep.csv",
+    "partial_correlations.csv",
+    "prompts_used.md",
+    "sensitivity_analysis.csv"
+  ]
+}

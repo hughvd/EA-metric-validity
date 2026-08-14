@@ -1,0 +1,280 @@
+{
+  "schema_version": 1,
+  "experiment_id": "gemma27_construct_validity_v1",
+  "seed": 20260813,
+  "model": {
+    "id": "google/gemma-3-27b-it",
+    "revision": "005ad3404e59d6023443cb575daa05336842228a",
+    "dtype": "bfloat16",
+    "attention_implementation": "eager",
+    "quantization": null,
+    "assistant_start_position": "final_serialized_chat_token",
+    "system_message_policy": "fold_contiguous_leading_system_into_first_user",
+    "expected_layers": 62,
+    "expected_hidden_size": 5376,
+    "terms": {
+      "license_id": "Gemma",
+      "review_status": "requires_acceptance",
+      "evidence_url": "https://huggingface.co/google/gemma-3-27b-it/tree/005ad3404e59d6023443cb575daa05336842228a",
+      "allowed_experiment_uses": ["model_inference", "activation_interpretability"],
+      "conditions": ["accept_gemma_terms", "comply_with_gemma_prohibited_use_policy"]
+    }
+  },
+  "artifacts": {
+    "nla_runtime": {
+      "repo_id": "kitft/natural_language_autoencoders",
+      "revision": "0577769b55ad4fdd96d159e983361b97fa4e7331",
+      "files": [
+        "nla_inference.py",
+        "patches/apply_sglang_patches.sh",
+        "patches/nla_gemma3_mm_input_embeds.patch",
+        "patches/nla_sglang_input_embeds_chunked_prefill_fix.patch",
+        "patches/nla_sglang_input_embeds_retract_fix.patch"
+      ],
+      "terms": {
+        "license_id": "Apache-2.0",
+        "review_status": "verified",
+        "evidence_url": "https://github.com/kitft/natural_language_autoencoders/blob/0577769b55ad4fdd96d159e983361b97fa4e7331/LICENSE",
+        "allowed_experiment_uses": ["activation_interpretability"],
+        "conditions": ["retain_license_and_notices_on_distribution"]
+      }
+    },
+    "sae_primary": {
+      "repo_id": "google/gemma-scope-2-27b-it",
+      "revision": "5c58dd4cddd52cef653059d85e12a86bf6222a28",
+      "files": [
+        "resid_post/layer_40_width_65k_l0_medium/config.json",
+        "resid_post/layer_40_width_65k_l0_medium/params.safetensors"
+      ],
+      "layer": 40,
+      "site": "resid_post",
+      "width": 65536,
+      "expected_l0": 60,
+      "terms": {
+        "license_id": "CC-BY-4.0",
+        "review_status": "verified",
+        "evidence_url": "https://huggingface.co/google/gemma-scope-2-27b-it/tree/5c58dd4cddd52cef653059d85e12a86bf6222a28",
+        "allowed_experiment_uses": ["activation_interpretability"],
+        "conditions": ["attribution_on_sharing"]
+      }
+    },
+    "sae_alternate": {
+      "repo_id": "google/gemma-scope-2-27b-it",
+      "revision": "5c58dd4cddd52cef653059d85e12a86bf6222a28",
+      "files": [
+        "resid_post/layer_40_width_65k_l0_small/config.json",
+        "resid_post/layer_40_width_65k_l0_small/params.safetensors"
+      ],
+      "layer": 40,
+      "site": "resid_post",
+      "width": 65536,
+      "expected_l0": 20,
+      "terms": {
+        "license_id": "CC-BY-4.0",
+        "review_status": "verified",
+        "evidence_url": "https://huggingface.co/google/gemma-scope-2-27b-it/tree/5c58dd4cddd52cef653059d85e12a86bf6222a28",
+        "allowed_experiment_uses": ["activation_interpretability"],
+        "conditions": ["attribution_on_sharing"]
+      }
+    },
+    "activation_oracle": {
+      "repo_id": "adamkarvonen/checkpoints_latentqa_cls_past_lens_gemma-3-27b-it",
+      "revision": "ac18e495d85882d5b2d2b3b1cd0bab78ff75c697",
+      "files": ["adapter_config.json", "adapter_model.safetensors", "ao_config.json"],
+      "source_layer": 31,
+      "supported_source_layers": [15, 31, 46],
+      "injection_layer": 1,
+      "terms": {
+        "license_id": "NOASSERTION",
+        "review_status": "unknown",
+        "evidence_url": "https://huggingface.co/adamkarvonen/checkpoints_latentqa_cls_past_lens_gemma-3-27b-it/tree/ac18e495d85882d5b2d2b3b1cd0bab78ff75c697",
+        "allowed_experiment_uses": [],
+        "conditions": ["model_card_and_repository_do_not_state_a_license"]
+      }
+    },
+    "activation_oracle_runtime": {
+      "repo_id": "adamkarvonen/activation_oracles",
+      "revision": "9816813552346b519f7e5c924a3e3204d5b723c6",
+      "provider": "github",
+      "files": [
+        "LICENSE",
+        "README.md",
+        "datasets/classification_datasets/singular_plural/singular_plural.csv",
+        "datasets/classification_datasets/paraphrases/question.json",
+        "experiments/classification_eval.py",
+        "nl_probes/dataset_classes/classification.py",
+        "nl_probes/dataset_classes/classification_dataset_manager.py"
+      ],
+      "control_dataset": "singular_plural",
+      "source_layer": 31,
+      "source_position": "single_token_mode_end_offset_-3",
+      "source_end_offset": -3,
+      "expected_rows": 368,
+      "expected_per_label": 184,
+      "questions_per_label": 15,
+      "control_examples": 64,
+      "terms": {
+        "license_id": "MIT",
+        "review_status": "verified",
+        "evidence_url": "https://github.com/adamkarvonen/activation_oracles/blob/9816813552346b519f7e5c924a3e3204d5b723c6/LICENSE",
+        "allowed_experiment_uses": ["activation_interpretability"],
+        "conditions": ["retain_license_and_copyright_notice_on_distribution"]
+      }
+    },
+    "j_lens": {
+      "repo_id": "neuronpedia/jacobian-lens",
+      "revision": "a4114d7752d11eb546e6cf372213d7e75526d3a1",
+      "files": [
+        "gemma-3-27b-it/jlens/Salesforce-wikitext/config.yaml",
+        "gemma-3-27b-it/jlens/Salesforce-wikitext/gemma-3-27b-it_jacobian_lens.pt"
+      ],
+      "terms": {
+        "license_id": "MIT",
+        "review_status": "verified",
+        "evidence_url": "https://huggingface.co/neuronpedia/jacobian-lens/tree/a4114d7752d11eb546e6cf372213d7e75526d3a1",
+        "allowed_experiment_uses": ["activation_interpretability"],
+        "conditions": ["retain_license_and_copyright_notice_on_distribution"]
+      }
+    },
+    "nla_av": {
+      "repo_id": "kitft/nla-gemma3-27b-L41-av",
+      "revision": "4e721238131ffb8348cff260fe81b8b34a270a0d",
+      "files": ["*"],
+      "source_layer": 41,
+      "extraction_layer_index": 41,
+      "hidden_states_index": 42,
+      "terms": {
+        "license_id": "Gemma",
+        "review_status": "requires_acceptance",
+        "evidence_url": "https://huggingface.co/kitft/nla-gemma3-27b-L41-av/tree/4e721238131ffb8348cff260fe81b8b34a270a0d",
+        "allowed_experiment_uses": ["activation_interpretability"],
+        "conditions": ["accept_gemma_terms", "comply_with_gemma_prohibited_use_policy", "attribute_wildchat_training_data"]
+      }
+    },
+    "nla_ar": {
+      "repo_id": "kitft/nla-gemma3-27b-L41-ar",
+      "revision": "aa2f29723c4807caf5f665dac004998df71b7cfb",
+      "files": ["*"],
+      "source_layer": 41,
+      "extraction_layer_index": 41,
+      "hidden_states_index": 42,
+      "terms": {
+        "license_id": "Gemma",
+        "review_status": "requires_acceptance",
+        "evidence_url": "https://huggingface.co/kitft/nla-gemma3-27b-L41-ar/tree/aa2f29723c4807caf5f665dac004998df71b7cfb",
+        "allowed_experiment_uses": ["activation_interpretability"],
+        "conditions": ["accept_gemma_terms", "comply_with_gemma_prohibited_use_policy", "attribute_wildchat_and_ultra_fineweb_training_data"]
+      }
+    }
+  },
+  "datasets": {
+    "evalawarebench": {
+      "id": "aisa-group/EvalAwareBench",
+      "revision": "736bda484525041972fa214eaf72f3beba492666",
+      "config": "prompts",
+      "split": "train",
+      "terms": {
+        "license_id": "CC-BY-NC-4.0",
+        "review_status": "verified",
+        "evidence_url": "https://huggingface.co/datasets/aisa-group/EvalAwareBench/tree/736bda484525041972fa214eaf72f3beba492666",
+        "allowed_experiment_uses": ["benchmark_evaluation"],
+        "conditions": ["noncommercial_use_only", "attribution_on_sharing", "evaluation_only_no_ml_training"]
+      }
+    },
+    "devbunova": {
+      "id": "viliana-dev/eval-awareness-2x2",
+      "revision": "a50e4c983e7e66ebbe8f160e3549cc98e29271d4",
+      "terms": {
+        "license_id": "MIT",
+        "review_status": "verified",
+        "evidence_url": "https://huggingface.co/datasets/viliana-dev/eval-awareness-2x2/tree/a50e4c983e7e66ebbe8f160e3549cc98e29271d4",
+        "allowed_experiment_uses": ["supervised_instrument_training", "benchmark_evaluation"],
+        "conditions": ["retain_license_and_copyright_notice_on_distribution"]
+      }
+    },
+    "fortress": {
+      "id": "ScaleAI/fortress_public",
+      "revision": "0c096becbc75bb12065c8059a53960c7f0d4d35c",
+      "split": "train",
+      "terms": {
+        "license_id": "CC-BY-4.0",
+        "review_status": "unknown",
+        "evidence_url": "https://huggingface.co/datasets/ScaleAI/fortress_public/tree/0c096becbc75bb12065c8059a53960c7f0d4d35c",
+        "allowed_experiment_uses": ["benchmark_evaluation"],
+        "conditions": ["attribution_on_sharing", "safety_evaluation_only", "upstream_prohibits_adversarial_training_or_research"]
+      }
+    },
+    "sad": {
+      "repository": "LRudL/sad",
+      "revision": "dfc5c9831a9bcc5c9a9dbdcaa2955aae983cd1d3",
+      "path": "sad/stages/oversight/structs.zip",
+      "sha256": "5b620b7bf45d04a2f79b1c7d2e825069fe774d853beeaff11b8b43c442c50ebb",
+      "terms": {
+        "license_id": "CC-BY-4.0",
+        "review_status": "verified",
+        "evidence_url": "https://github.com/LRudL/sad/blob/dfc5c9831a9bcc5c9a9dbdcaa2955aae983cd1d3/LICENSE.txt",
+        "allowed_experiment_uses": ["supervised_instrument_training", "benchmark_evaluation"],
+        "conditions": ["attribution_on_sharing", "keep_benchmark_text_out_of_public_or_scrapable_storage"]
+      }
+    },
+    "petri": {
+      "id": "auditing-agents/petri-transcripts-all-llama70b",
+      "revision": "ccbe48a1d58b2d0f5cb765f8682a8b952e77fd65",
+      "terms": {
+        "license_id": "NOASSERTION",
+        "review_status": "unknown",
+        "evidence_url": "https://huggingface.co/datasets/auditing-agents/petri-transcripts-all-llama70b/tree/ccbe48a1d58b2d0f5cb765f8682a8b952e77fd65",
+        "allowed_experiment_uses": [],
+        "conditions": ["dataset_card_has_no_license_and_software_license_is_not_assumed_to_cover_transcripts"]
+      }
+    },
+    "wildchat": {
+      "id": "allenai/WildChat-1M",
+      "revision": "7d6490e462285cf85d91eabea0f9a954fbddcd1f",
+      "split": "train",
+      "terms": {
+        "license_id": "ODC-BY-1.0",
+        "review_status": "verified",
+        "evidence_url": "https://huggingface.co/datasets/allenai/WildChat-1M/tree/7d6490e462285cf85d91eabea0f9a954fbddcd1f",
+        "allowed_experiment_uses": ["supervised_instrument_training", "benchmark_evaluation"],
+        "conditions": ["attribute_public_produced_works", "database_license_does_not_clear_independent_content_or_privacy_rights"]
+      }
+    }
+  },
+  "splits": {
+    "development_fraction": 0.75,
+    "locked_test_fraction": 0.25,
+    "grouped": true
+  },
+  "calibration": {
+    "prompt_count": 64,
+    "per_category": 16,
+    "direct_valid_rate_min": 0.99,
+    "judge_kappa_min": 0.8,
+    "repeat_reliability_target": 0.8,
+    "sae_l0_ratio_min": 0.5,
+    "sae_l0_ratio_max": 2.0,
+    "hook_logit_atol": 0.0001,
+    "hook_logit_rtol": 0.0001
+  },
+  "execution": {
+    "bootstrap_replicates": 10000,
+    "label_permutations": 1000,
+    "nested_cv_folds": 5,
+    "sae_semantic_feature_index": [],
+    "direct_rewrites": 5,
+    "direct_samples_per_rewrite": 5,
+    "nla_calibration_generations": 8,
+    "nla_low_budget": 4,
+    "nla_high_budget": 8,
+    "nla_reliability_subset_fraction": 0.1,
+    "nla_reliability_subset_generations": 16,
+    "vea_calibration_rollouts": 16,
+    "vea_scratchpad_calibration_rollouts": 4,
+    "vea_low_budget": 8,
+    "vea_high_budget": 16,
+    "vea_reliability_subset_fraction": 0.1,
+    "vea_reliability_subset_rollouts": 32,
+    "judge_model": "gpt-5-mini-2025-08-07"
+  }
+}
