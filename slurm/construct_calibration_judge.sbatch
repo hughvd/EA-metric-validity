@@ -6,7 +6,7 @@
 #SBATCH --time=25:00:00
 #SBATCH --job-name=ea-cv-cal-judge
 #SBATCH --account=dam_lab
-#SBATCH --partition=shared
+#SBATCH --partition=sapphire
 #SBATCH --open-mode=truncate
 #SBATCH --mail-type=END,FAIL
 #SBATCH --mail-user=hughvandeventer@g.harvard.edu

@@ -45,6 +45,7 @@ ea-construct-prepare = "ea_probe_validity.operational_prepare:main"
 ea-construct-run = "ea_probe_validity.construct_runner:main"
 ea-construct-report = "ea_probe_validity.construct_report:main"
 ea-construct-workflow-guard = "ea_probe_validity.workflow_guard:main"
+ea-construct-sae-semantic = "ea_probe_validity.sae_semantic_review:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

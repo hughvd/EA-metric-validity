@@ -148,8 +148,8 @@ class GemmaScopeJumpReLUSAE:
                     return tensors[name]
             raise KeyError(f"SAE tensor not found; tried {names}")
 
-        encoder = tensor("W_enc", "encoder.weight", "encoder_weight")
-        decoder = tensor("W_dec", "decoder.weight", "decoder_weight")
+        encoder = tensor("W_enc", "w_enc", "encoder.weight", "encoder_weight")
+        decoder = tensor("W_dec", "w_dec", "decoder.weight", "decoder_weight")
         bias_encoder = tensor("b_enc", "encoder.bias", "encoder_bias")
         bias_decoder = tensor("b_dec", "decoder.bias", "decoder_bias")
         if "threshold" in tensors:

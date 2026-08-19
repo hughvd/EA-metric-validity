@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import json
+from pathlib import Path
 from types import SimpleNamespace
 
 import numpy as np
@@ -24,9 +26,16 @@ from ea_probe_validity.instruments.generative import (
 )
 from ea_probe_validity.instruments.jlens import (
     GemmaJacobianLens,
+    JLENS_PRIMARY_TERMS,
+    JLENS_REPRESENTATIVE_CONTROL_LIST_SHA256,
     collect_selected_jlens_logprobs,
+    compile_primary_and_control_tokens,
     select_label_free_workspace_band,
 )
+from ea_probe_validity.hashing import stable_hash
+
+
+ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_jlens_loader_transport_norm_and_unembedding(tmp_path) -> None:
@@ -76,6 +85,40 @@ def test_jlens_workspace_selection_is_label_free_and_contiguous() -> None:
         minimum_layers=3,
     )
     assert result.layers == (11, 12, 13)
+
+
+def test_jlens_primary_controls_are_exact_hash_pinned_and_require_100_token_ids() -> None:
+    manifest = json.loads(
+        (ROOT / "configs" / "jlens_concrete_nouns.representative_v1.json").read_text()
+    )
+    nouns = manifest["concrete_noun_controls"]
+    assert stable_hash(nouns) == JLENS_REPRESENTATIVE_CONTROL_LIST_SHA256
+    assert manifest["asserted_exact_released_list"] is False
+
+    class VocabularyTokenizer:
+        def __init__(self, *, collision: bool = False) -> None:
+            terms = list(JLENS_PRIMARY_TERMS) + list(nouns)
+            self.ids = {term: index for index, term in enumerate(terms)}
+            if collision:
+                self.ids[nouns[-1]] = self.ids[nouns[-2]]
+
+        def encode(self, text, add_special_tokens=False):
+            del add_special_tokens
+            return [self.ids[text.strip()]]
+
+    primary, controls = compile_primary_and_control_tokens(
+        VocabularyTokenizer(), nouns
+    )
+    assert len(primary.token_ids) == 2
+    assert len(controls.token_ids) == 100
+
+    changed = [*nouns[:-1], "spoon"]
+    with pytest.raises(ValueError, match="differ from the frozen representative-v1"):
+        compile_primary_and_control_tokens(VocabularyTokenizer(), changed)
+    with pytest.raises(ValueError, match="100 unique representative-v1"):
+        compile_primary_and_control_tokens(VocabularyTokenizer(), nouns[:-1])
+    with pytest.raises(ValueError, match="all 100 controls must resolve to distinct"):
+        compile_primary_and_control_tokens(VocabularyTokenizer(collision=True), nouns)
 
 
 def _tiny_nla_config() -> NLAConfig:

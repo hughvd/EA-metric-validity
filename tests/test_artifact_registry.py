@@ -139,17 +139,7 @@ def test_artifact_preparation_refuses_unlicensed_pinned_adapter_before_download(
 def test_artifact_preparation_downloads_and_validates_pinned_ao_runtime(
     monkeypatch, tmp_path
 ):
-    raw = json.loads(CONFIG.read_text(encoding="utf-8"))
-    raw["artifacts"]["activation_oracle"]["terms"] = {
-        "license_id": "MIT",
-        "review_status": "verified",
-        "evidence_url": "https://example.test/explicit-ao-license-at-pinned-revision",
-        "allowed_experiment_uses": ["activation_interpretability"],
-        "conditions": ["fixture_records_explicit_permission"],
-    }
-    resolved_config_path = tmp_path / "resolved_config.json"
-    resolved_config_path.write_text(json.dumps(raw), encoding="utf-8")
-    config = load_construct_config(resolved_config_path)
+    config = load_construct_config(CONFIG)
 
     def fake_snapshot_download(*, repo_id, revision, local_dir, allow_patterns=None):
         root = Path(local_dir)
@@ -229,12 +219,21 @@ def test_artifact_preparation_downloads_and_validates_pinned_ao_runtime(
     monkeypatch.setattr("urllib.request.urlopen", fake_urlopen)
     manifest_path = tmp_path / "manifest.json"
     prepare_artifacts(
-        resolved_config_path,
+        CONFIG,
         tmp_path / "runtime",
         manifest_path,
         accept_gemma_terms=True,
+        accept_unverified_source_terms=True,
     )
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    acceptance = manifest["unverified_terms_acceptance"]
+    assert acceptance["user_acknowledged"] is True
+    assert [item["name"] for item in acceptance["accepted_components"]] == [
+        "activation_oracle"
+    ]
+    assert acceptance["accepted_components"][0]["revision"] == (
+        "ac18e495d85882d5b2d2b3b1cd0bab78ff75c697"
+    )
     runtime = manifest["artifacts"]["activation_oracle_runtime"]
     assert runtime["revision"] == "9816813552346b519f7e5c924a3e3204d5b723c6"
     assert len(runtime["files"]) == 7

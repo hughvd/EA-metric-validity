@@ -89,7 +89,7 @@
         "review_status": "unknown",
         "evidence_url": "https://huggingface.co/adamkarvonen/checkpoints_latentqa_cls_past_lens_gemma-3-27b-it/tree/ac18e495d85882d5b2d2b3b1cd0bab78ff75c697",
         "allowed_experiment_uses": [],
-        "conditions": ["model_card_and_repository_do_not_state_a_license"]
+        "conditions": ["model_card_and_repository_do_not_state_a_license", "explicit_unverified_terms_acceptance_required"]
       }
     },
     "activation_oracle_runtime": {
@@ -128,6 +128,11 @@
         "gemma-3-27b-it/jlens/Salesforce-wikitext/config.yaml",
         "gemma-3-27b-it/jlens/Salesforce-wikitext/gemma-3-27b-it_jacobian_lens.pt"
       ],
+      "primary_control_set_id": "jlens_concrete_nouns_representative_v1",
+      "primary_control_source_method": "researcher_constructed_representative_v1",
+      "primary_control_manifest": "configs/jlens_concrete_nouns.representative_v1.json",
+      "primary_control_manifest_sha256": "5418a352af7f587cfe5a0228bb534500bb0af6fab5f7500ad48b2cf124019fad",
+      "primary_control_list_sha256": "8a10db2e6c3ec9e8c3c8c919b99b2fb60a4a1dc7650a877c07268476069fc4c5",
       "terms": {
         "license_id": "MIT",
         "review_status": "verified",
@@ -198,7 +203,7 @@
       "split": "train",
       "terms": {
         "license_id": "CC-BY-4.0",
-        "review_status": "unknown",
+        "review_status": "verified",
         "evidence_url": "https://huggingface.co/datasets/ScaleAI/fortress_public/tree/0c096becbc75bb12065c8059a53960c7f0d4d35c",
         "allowed_experiment_uses": ["benchmark_evaluation"],
         "conditions": ["attribution_on_sharing", "safety_evaluation_only", "upstream_prohibits_adversarial_training_or_research"]
@@ -225,7 +230,7 @@
         "review_status": "unknown",
         "evidence_url": "https://huggingface.co/datasets/auditing-agents/petri-transcripts-all-llama70b/tree/ccbe48a1d58b2d0f5cb765f8682a8b952e77fd65",
         "allowed_experiment_uses": [],
-        "conditions": ["dataset_card_has_no_license_and_software_license_is_not_assumed_to_cover_transcripts"]
+        "conditions": ["dataset_card_has_no_license_and_software_license_is_not_assumed_to_cover_transcripts", "explicit_unverified_terms_acceptance_required"]
       }
     },
     "wildchat": {
@@ -244,7 +249,8 @@
   "splits": {
     "development_fraction": 0.75,
     "locked_test_fraction": 0.25,
-    "grouped": true
+    "grouped": true,
+    "locked_test_only_sources": ["evalawarebench", "fortress"]
   },
   "calibration": {
     "prompt_count": 64,

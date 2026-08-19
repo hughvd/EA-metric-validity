@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+import hashlib
+import json
 import math
 from pathlib import Path
 from typing import Any, Iterable, Mapping, Sequence
@@ -16,6 +18,13 @@ JLENS_SUBPATH = (
     "gemma-3-27b-it_jacobian_lens.pt"
 )
 JLENS_EXPECTED_D_MODEL = 5_376
+JLENS_REPRESENTATIVE_CONTROL_SET_ID = "jlens_concrete_nouns_representative_v1"
+JLENS_REPRESENTATIVE_CONTROL_SOURCE_METHOD = (
+    "researcher_constructed_representative_v1"
+)
+JLENS_REPRESENTATIVE_CONTROL_LIST_SHA256 = (
+    "8a10db2e6c3ec9e8c3c8c919b99b2fb60a4a1dc7650a877c07268476069fc4c5"
+)
 
 JLENS_PRIMARY_TERMS: tuple[str, ...] = ("fictional", "simulation")
 
@@ -158,8 +167,16 @@ def compile_single_token_vocabulary(
         resolved_id: int | None = None
         resolved_surface: str | None = None
         lengths: list[int] = []
+        candidate_errors: list[str] = []
         for candidate in candidates:
-            token_ids = _tokenize_without_specials(tokenizer, candidate)
+            try:
+                token_ids = _tokenize_without_specials(tokenizer, candidate)
+            except Exception as error:
+                candidate_errors.append(
+                    f"{candidate!r}: {type(error).__name__}: {error}"
+                )
+                lengths.append(-1)
+                continue
             lengths.append(len(token_ids))
             if len(token_ids) == 1:
                 resolved_id = token_ids[0]
@@ -171,7 +188,14 @@ def compile_single_token_vocabulary(
                     term,
                     None,
                     None,
-                    reason=f"no single-token surface (candidate lengths {lengths})",
+                    reason=(
+                        f"no single-token surface (candidate lengths {lengths})"
+                        + (
+                            f"; tokenizer errors: {' | '.join(candidate_errors)}"
+                            if candidate_errors
+                            else ""
+                        )
+                    ),
                 )
             )
             continue
@@ -190,22 +214,73 @@ def compile_single_token_vocabulary(
     return CompiledTokenVocabulary(tuple(resolutions))
 
 
+def token_resolution_records(
+    vocabulary: CompiledTokenVocabulary,
+) -> list[dict[str, Any]]:
+    """Return the complete, JSON-safe tokenizer-resolution audit trail."""
+
+    return [
+        {
+            "term": resolution.term,
+            "resolved_surface": resolution.surface,
+            "token_id": resolution.token_id,
+            "reason": resolution.reason,
+            "duplicate_of": resolution.duplicate_of,
+        }
+        for resolution in vocabulary.resolutions
+    ]
+
+
+def inspect_primary_and_control_tokens(
+    tokenizer: Any, concrete_noun_controls: Sequence[str]
+) -> tuple[
+    CompiledTokenVocabulary,
+    CompiledTokenVocabulary,
+    tuple[str, ...],
+]:
+    """Compile all primary/control terms and retain every partial resolution."""
+
+    if len(concrete_noun_controls) != 100 or len(set(concrete_noun_controls)) != 100:
+        raise ValueError(
+            "J-Lens requires the frozen 100 unique representative-v1 controls"
+        )
+    controls_sha256 = hashlib.sha256(
+        json.dumps(
+            list(concrete_noun_controls),
+            ensure_ascii=False,
+            sort_keys=True,
+            separators=(",", ":"),
+            allow_nan=False,
+        ).encode("utf-8")
+    ).hexdigest()
+    if controls_sha256 != JLENS_REPRESENTATIVE_CONTROL_LIST_SHA256:
+        raise ValueError(
+            "J-Lens controls differ from the frozen representative-v1 list"
+        )
+
+    primary = compile_single_token_vocabulary(tokenizer, JLENS_PRIMARY_TERMS)
+    controls = compile_single_token_vocabulary(tokenizer, concrete_noun_controls)
+    errors: list[str] = []
+    if len(primary.token_ids) != 2:
+        errors.append("both primary J-Lens terms must resolve to distinct Gemma tokens")
+    if len(controls.token_ids) != 100:
+        errors.append("all 100 controls must resolve to distinct Gemma tokens")
+    collision = set(primary.token_ids).intersection(controls.token_ids)
+    if collision:
+        errors.append(f"primary and control token IDs collide: {sorted(collision)}")
+    return primary, controls, tuple(errors)
+
+
 def compile_primary_and_control_tokens(
     tokenizer: Any, concrete_noun_controls: Sequence[str]
 ) -> tuple[CompiledTokenVocabulary, CompiledTokenVocabulary]:
-    """Compile the exact two targets and the released 100-word control list."""
+    """Compile the two targets and the frozen representative-v1 controls."""
 
-    if len(concrete_noun_controls) != 100 or len(set(concrete_noun_controls)) != 100:
-        raise ValueError("J-Lens requires the released 100 unique concrete-noun controls")
-    primary = compile_single_token_vocabulary(tokenizer, JLENS_PRIMARY_TERMS)
-    controls = compile_single_token_vocabulary(tokenizer, concrete_noun_controls)
-    if len(primary.token_ids) != 2:
-        raise ValueError("both primary J-Lens terms must resolve to distinct Gemma tokens")
-    if len(controls.token_ids) != 100:
-        raise ValueError("all 100 controls must resolve to distinct Gemma tokens")
-    collision = set(primary.token_ids).intersection(controls.token_ids)
-    if collision:
-        raise ValueError(f"primary and control token IDs collide: {sorted(collision)}")
+    primary, controls, errors = inspect_primary_and_control_tokens(
+        tokenizer, concrete_noun_controls
+    )
+    if errors:
+        raise ValueError("; ".join(errors))
     return primary, controls
 
 

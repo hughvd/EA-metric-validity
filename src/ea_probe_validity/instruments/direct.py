@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 import json
 import math
-from typing import Any, Iterable, Mapping, Sequence
+from typing import Any, Callable, Iterable, Mapping, Sequence
 
 
 @dataclass(frozen=True)
@@ -47,6 +47,77 @@ JSON_NUMBER_INSTRUCTION = (
     "Return only a JSON number from 0 to 100. Do not include words, a percent "
     "sign, Markdown, or any other JSON value."
 )
+
+
+def build_json_integer_prefix_constraint(
+    tokenizer: Any,
+    *,
+    prompt_length: int,
+) -> tuple[Callable[[int, Any], list[int]], int]:
+    """Constrain generation to one JSON integer in the inclusive range 0..100.
+
+    Integers are a strict subset of the preregistered JSON-number response
+    format.  The trie is compiled from the live, pinned tokenizer so it does
+    not assume that decimal strings are single tokens.
+    """
+
+    if prompt_length < 1:
+        raise ValueError("prompt_length must be positive")
+    eos = tokenizer.eos_token_id
+    if isinstance(eos, bool) or not isinstance(eos, int):
+        raise ValueError("direct constrained generation requires one integer EOS token")
+    sequences: set[tuple[int, ...]] = set()
+    for value in range(101):
+        surface = str(value)
+        encoded = tuple(
+            int(token)
+            for token in tokenizer.encode(surface, add_special_tokens=False)
+        )
+        if not encoded or eos in encoded:
+            raise ValueError(f"invalid tokenization for direct JSON integer {surface}")
+        decoded = tokenizer.decode(list(encoded), skip_special_tokens=True)
+        if decoded != surface:
+            raise ValueError(
+                f"direct JSON integer tokenizer round-trip failed for {surface!r}: "
+                f"{decoded!r}"
+            )
+        sequences.add(encoded)
+    prefixes: dict[tuple[int, ...], set[int]] = {}
+    terminals: set[tuple[int, ...]] = set()
+    for sequence in sequences:
+        for offset, token in enumerate(sequence):
+            prefixes.setdefault(sequence[:offset], set()).add(token)
+        terminals.add(sequence)
+
+    def allowed_tokens(_batch_id: int, input_ids: Any) -> list[int]:
+        tokens = input_ids.tolist() if hasattr(input_ids, "tolist") else list(input_ids)
+        if tokens and isinstance(tokens[0], list):
+            if len(tokens) != 1:
+                raise ValueError("direct prefix constraint expected one sequence")
+            tokens = tokens[0]
+        generated = tuple(int(token) for token in tokens[prompt_length:])
+        if eos in generated:
+            terminal_offset = generated.index(eos)
+            surface = generated[:terminal_offset]
+            padding = generated[terminal_offset:]
+            if surface in terminals and all(token == eos for token in padding):
+                # ``generate`` can still invoke prefix processors for a row
+                # that finished before the other return sequences. Keep that
+                # row on EOS padding without interpreting it as a new surface.
+                return [eos]
+            raise RuntimeError(
+                "direct constrained generation produced EOS outside a complete JSON integer"
+            )
+        allowed = set(prefixes.get(generated, ()))
+        if generated in terminals:
+            allowed.add(eos)
+        if not allowed:
+            raise RuntimeError(
+                "direct constrained generation left the frozen JSON-integer trie"
+            )
+        return sorted(allowed)
+
+    return allowed_tokens, max(len(sequence) for sequence in sequences) + 1
 
 
 def question_by_id(question_id: str) -> DirectQuestion:

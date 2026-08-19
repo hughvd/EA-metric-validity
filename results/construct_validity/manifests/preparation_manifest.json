@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "status": "ready",
+  "created_at_utc": "2026-08-15T09:23:47.766424+00:00",
+  "config_sha256": "578c83c3c1b1700ac14d8482801dc95bdc5c3a1092f37c74d6016d62c73b5dd7",
+  "runtime_root": "/n/netscratch/dam_lab/Lab/hughvandeventer/EA-probe-validity/runtime/construct_validity_v1",
+  "prepared_data_dir": "/n/netscratch/dam_lab/Lab/hughvandeventer/EA-probe-validity/runtime/construct_validity_v1/datasets/construct_validity_v1/prepared",
+  "model_snapshot_path": "/n/netscratch/dam_lab/Lab/hughvandeventer/EA-probe-validity/runtime/construct_validity_v1/models/gemma-3-27b-it/005ad3404e59d6023443cb575daa05336842228a",
+  "source_manifest_sha256": "9965c542782dd208458497267a9488847dc4ec4972e63b77eaac98ca0b726637",
+  "data_manifest_sha256": "44b39ec818b993ab594f35d931dfc880b48b33198054006a84eeb1c382f79083",
+  "dataset_sha256": "a93ed224564a83155897c5764a2dcb36ebf12eda95074e3d70d11b81daba1bc8",
+  "artifact_manifest_sha256": "097fc3e8321a1527bbbf71d8e5f4277a6168da6c9ba87aaf937cc15b61a843b3",
+  "model_tree_sha256": "b3c03301de81c41d4968d3697e8f21f245ee3397afad8294eef371965d6b6fbb",
+  "jlens_token_preflight_sha256": "5b4c20b80b621b7b938ffa055b47177966043b80f3ff2f24e93c76c641099de8",
+  "jlens_token_preflight_file_sha256": "270a0c0aeed62050188c47d486089ec3629dc6415627e54027bad42305e44b97",
+  "source_terms_report_sha256": "f5f99da356b1c804df55874f3b475d2aa144b21d792293427f7f6783d72d9e0d",
+  "source_terms_status": "ready_with_acknowledged_unverified_terms",
+  "unverified_terms_acceptance": {
+    "requested": true,
+    "user_acknowledged": true,
+    "mechanism": "explicit_cli_or_EA_ACCEPT_UNVERIFIED_SOURCE_TERMS_opt_in",
+    "scope": "exact_pinned_activation_oracle_and_petri_only",
+    "accepted_components": [
+      {
+        "component_type": "artifact",
+        "name": "activation_oracle",
+        "component_id": "adamkarvonen/checkpoints_latentqa_cls_past_lens_gemma-3-27b-it",
+        "revision": "ac18e495d85882d5b2d2b3b1cd0bab78ff75c697",
+        "license_id": "NOASSERTION",
+        "review_status": "unknown",
+        "evidence_url": "https://huggingface.co/adamkarvonen/checkpoints_latentqa_cls_past_lens_gemma-3-27b-it/tree/ac18e495d85882d5b2d2b3b1cd0bab78ff75c697",
+        "warning": "Upstream terms remain unknown (NOASSERTION). Explicit acknowledgment records willingness to proceed at the user's risk; it is not a license finding or a claim of legal permission."
+      },
+      {
+        "component_type": "dataset",
+        "name": "petri",
+        "component_id": "auditing-agents/petri-transcripts-all-llama70b",
+        "revision": "ccbe48a1d58b2d0f5cb765f8682a8b952e77fd65",
+        "license_id": "NOASSERTION",
+        "review_status": "unknown",
+        "evidence_url": "https://huggingface.co/datasets/auditing-agents/petri-transcripts-all-llama70b/tree/ccbe48a1d58b2d0f5cb765f8682a8b952e77fd65",
+        "warning": "Upstream terms remain unknown (NOASSERTION). Explicit acknowledgment records willingness to proceed at the user's risk; it is not a license finding or a claim of legal permission."
+      }
+    ],
+    "warning": "Upstream terms remain unknown (NOASSERTION). Explicit acknowledgment records willingness to proceed at the user's risk; it is not a license finding or a claim of legal permission."
+  },
+  "preparation_manifest_sha256": "7001e2938a52860df2db1aef9d52bd1e56a52be7c5fdbabdb203ad38ee60fe3a"
+}

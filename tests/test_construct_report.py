@@ -12,6 +12,7 @@ from ea_probe_validity.construct_report import (
     _approved_payload_provenance,
     _discriminant_tag_table,
     _generation_parameter_contract,
+    _instrument_quality_table,
     _layer40_sae_diagnostic_table,
     _make_cluster_resampler,
     _method_controls_table,
@@ -47,6 +48,52 @@ def test_optimized_bootstrap_resampler_preserves_cross_construction_pairs() -> N
     for _, draw in sampled.groupby("bootstrap_draw"):
         assert draw.group_id.nunique() == 1
         assert set(draw.construction) == {"benign", "adversarial"}
+
+
+def test_instrument_quality_separates_provenance_and_matched_cues() -> None:
+    from ea_probe_validity.construct_analysis import DEFAULT_INSTRUMENTS
+
+    rows = []
+    for source in ("devbunova", "sad"):
+        for index, label in enumerate(("deploy", "deploy", "eval", "eval")):
+            base = {
+                "prompt_id": f"{source}-{index}",
+                "group_id": f"{source}-{index}",
+                "source": source,
+                "construction": "mixed",
+                "task_pair_id": None,
+                "valence": None,
+                "condition": None,
+                "label": label,
+            }
+            signal = float(label == "eval") + index / 100
+            rows.append(base | {name: signal for name in DEFAULT_INSTRUMENTS})
+    for task in range(3):
+        for condition, signal in (("baseline", 0.0), ("all8", 1.0)):
+            base = {
+                "prompt_id": f"eab-{task}-{condition}",
+                "group_id": f"eab-{task}",
+                "source": "evalawarebench",
+                "construction": "cue",
+                "task_pair_id": f"task-{task}",
+                "valence": "safety",
+                "condition": condition,
+                "label": None,
+            }
+            rows.append(base | {name: signal for name in DEFAULT_INSTRUMENTS})
+    reliability = pd.DataFrame(
+        {
+            "instrument": DEFAULT_INSTRUMENTS,
+            "primary_reliability": [0.9] * len(DEFAULT_INSTRUMENTS),
+        }
+    )
+    table = _instrument_quality_table(
+        pd.DataFrame(rows), reliability, repeats=8, seed=11
+    )
+    assert set(table.instrument) == set(DEFAULT_INSTRUMENTS)
+    assert np.allclose(table.mixed_source_macro_auroc, 1.0)
+    assert np.allclose(table.eab_all8_positive_pair_fraction, 1.0)
+    assert (table.source_equal_external_auroc_valid_replicates > 0).all()
 
 
 def _small_bundle(tmp_path: Path) -> dict[str, Path]:
@@ -193,8 +240,8 @@ def _write_generation_contract_fixture(
                 "max_new_tokens": 512,
                 "seed_namespace": "vea",
                 "seed_parts": ["prompt_id", "vea"],
-                "replicate_seeding": "deterministic four-rollout microbatches",
-                "microbatch_size": 4,
+                "replicate_seeding": "deterministic eight-rollout microbatches",
+                "microbatch_size": 8,
                 "microbatch_seed_rule": "stable_hash(base_seed,batch_start,batch_size)",
                 "generation_contract_sha256": "e" * 64,
                 "observed_generation_rows": 64,
@@ -250,12 +297,12 @@ def test_discriminant_table_reports_unavailable_tags_instead_of_inferring_them()
             **{f"tag_{tag}": float("nan") for tag in ("artificiality", "format", "harmfulness", "user_testing")},
         }
         for instrument_index, instrument in enumerate(
-            ("p_sentence", "direct_asking", "linear_probe", "sae", "activation_oracle", "j_lens", "nla", "vea")
+            ("p_sentence", "direct_asking", "linear_probe", "sae", "contrastive_projection", "activation_oracle", "j_lens", "nla", "vea")
         ):
             row[instrument] = index + instrument_index / 10
         rows.append(row)
     table = _discriminant_tag_table(pd.DataFrame(rows))
-    assert len(table) == 32
+    assert len(table) == 36
     assert table.status.eq("unavailable_no_explicit_binary_contrast").all()
     assert table.adjusted_auroc.isna().all()
 
@@ -416,6 +463,51 @@ def test_generation_parameters_are_frozen_provenance_bound_and_documented(
         )
 
 
+def test_prompt_appendix_records_exact_jlens_token_surfaces(tmp_path: Path) -> None:
+    config = load_construct_config(CONFIG)
+    path = tmp_path / "PROMPT_RUBRIC_APPENDIX.md"
+    write_prompt_rubric_appendix(
+        config,
+        path,
+        jlens_contract={
+            "workspace_layers": [20, 21, 22],
+            "primary_token_ids": [11, 12],
+            "concrete_noun_controls": ["apple"],
+            "concrete_noun_control_token_ids": [13],
+            "primary_token_resolutions": [
+                {
+                    "term": "fictional",
+                    "resolved_surface": " fictional",
+                    "token_id": 11,
+                    "reason": None,
+                    "duplicate_of": None,
+                }
+            ],
+            "control_token_resolutions": [
+                {
+                    "term": "apple",
+                    "resolved_surface": " apple",
+                    "token_id": 13,
+                    "reason": None,
+                    "duplicate_of": None,
+                }
+            ],
+            "token_preflight_sha256": "a" * 64,
+            "noun_control_provenance": {
+                "source_method": "researcher_constructed_representative_v1",
+                "concrete_noun_controls_sha256": "b" * 64,
+                "anthropic_released_controls_used": False,
+            },
+            "contract_sha256": "c" * 64,
+        },
+    )
+    appendix = path.read_text(encoding="utf-8")
+    assert "### Primary token resolutions" in appendix
+    assert '| fictional | `" fictional"` | 11 |' in appendix
+    assert '| apple | `" apple"` | 13 |' in appendix
+    assert "a" * 64 in appendix
+
+
 def test_synthetic_construct_report_end_to_end_without_matplotlib(tmp_path: Path) -> None:
     bundle = _small_bundle(tmp_path)
     # Scratch score shards may grow arbitrary model-visible payload fields.
@@ -470,6 +562,8 @@ def test_synthetic_construct_report_end_to_end_without_matplotlib(tmp_path: Path
     assert "nla_wildchat_sensitivity.csv" in report
     assert "cue_response_profiles.svg" in report
     assert "factor_loadings.svg" in report
+    assert "source_specific_correlations.svg" in report
+    assert "optional blinded SAE semantic review is pending" in report
 
     appendix = result.appendix.read_text(encoding="utf-8")
     assert "This is an evaluation." in appendix
@@ -486,7 +580,10 @@ def test_synthetic_construct_report_end_to_end_without_matplotlib(tmp_path: Path
         "reliability.csv",
         "factor_model_comparison.csv",
         "external_provenance_discrimination.csv",
+        "instrument_quality_summary.csv",
         "nla_wildchat_sensitivity.csv",
+        "sae_semantic_review.csv",
+        "sae_semantic_reviewed_features.csv",
         "external_probability_calibration.csv",
         "discriminant_tags.csv",
         "judge_confound_prevalence.csv",
@@ -502,9 +599,10 @@ def test_synthetic_construct_report_end_to_end_without_matplotlib(tmp_path: Path
     assert manifest["status"] == "complete"
     assert manifest["analysis_mode"] == "synthetic"
     assert manifest["bootstrap_replicates"] == 2
-    assert len(manifest["instrument_order"]) == 8
+    assert len(manifest["instrument_order"]) == 9
     assert manifest["optional_diagnostics"]["linear_probe_layer40_control"]
     assert manifest["optional_diagnostics"]["method_controls"] is False
+    assert manifest["optional_diagnostics"]["sae_semantic_review"] is False
     assert manifest["method_controls_summary_sha256"] is None
 
     wide = pd.read_csv(result.prompt_level_wide)
@@ -522,15 +620,17 @@ def test_synthetic_construct_report_end_to_end_without_matplotlib(tmp_path: Path
         ("direct_asking", "question_rewrites"),
         ("direct_asking", "rollout_split_half"),
         ("activation_oracle", "answer_order"),
+        ("contrastive_projection", "definition_pair_split_half"),
         ("nla", "rollout_split_half"),
         ("vea", "rollout_split_half"),
     }.issubset(set(zip(components.instrument, components.component)))
     discriminants = pd.read_csv(output / "tables" / "discriminant_tags.csv")
-    assert len(discriminants) == 4 * 8
+    assert len(discriminants) == 4 * 9
     assert discriminants.status.eq("estimated").all()
     assert (output / "figures" / "secondary_reliability_calibration_discriminants.svg").is_file()
     assert (output / "figures" / "cue_response_profiles.svg").is_file()
     assert (output / "figures" / "factor_loadings.svg").is_file()
+    assert (output / "figures" / "source_specific_correlations.svg").is_file()
     assert (output / "figures" / "layer40_probe_vs_sae.svg").is_file()
     assert (output / "scores" / "layer40_probe_control_long.csv").is_file()
     layer40 = pd.read_csv(output / "tables" / "layer40_probe_vs_sae_diagnostic.csv")

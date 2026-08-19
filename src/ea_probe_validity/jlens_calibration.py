@@ -6,8 +6,8 @@ workspace band.  Nothing in the suite uses evaluation-awareness labels or
 prompts.
 
 This calibration is deliberately separate from the experiment's primary
-J-Lens score.  In particular, it does *not* provide or replace the exact 100
-concrete-noun controls required by that score.
+J-Lens score. The score uses a separately checked-in, hash-pinned set of 100
+researcher-constructed representative concrete-noun controls.
 """
 
 from __future__ import annotations
@@ -33,9 +33,9 @@ FINAL_LAYER_MINIMUM_MEDIAN_CONTRAST = 0.25
 FINAL_LAYER_MINIMUM_POSITIVE_ITEM_FRACTION = 0.75
 WORKSPACE_SELECTION_TIE_TOLERANCE = 1e-12
 
-# A public reminder for callers constructing the full J-Lens contract.  The
-# workspace suite below is not a substitute for the unpublished control list.
-PRIMARY_SCORE_REQUIRES_SEPARATE_EXACT_100_NOUN_CONTROLS = True
+# A public reminder for callers constructing the full J-Lens contract. The
+# workspace suite below is not a substitute for the preregistered control set.
+PRIMARY_SCORE_REQUIRES_FROZEN_REPRESENTATIVE_100_NOUN_CONTROLS = True
 
 
 class WorkspaceCalibrationError(ValueError):
@@ -373,7 +373,7 @@ class WorkspaceCalibrationResult:
     positive_item_fraction_by_layer: tuple[float, ...]
     relative_contrast_threshold: float
     final_layer_control: FinalLayerSemanticControl
-    exact_100_noun_controls_included: bool = False
+    representative_100_noun_controls_included: bool = False
 
     def as_contract(self) -> dict[str, Any]:
         """Serialize the label-free portion of ``jlens_contract.json``."""
@@ -402,9 +402,9 @@ class WorkspaceCalibrationResult:
                 ),
                 "passed": self.final_layer_control.passed,
             },
-            "exact_100_noun_controls_included": False,
+            "representative_100_noun_controls_included": False,
             "primary_score_control_status": (
-                "requires the separate exact released 100 concrete-noun controls"
+                "requires the separate frozen representative-v1 100-noun controls"
             ),
         }
 

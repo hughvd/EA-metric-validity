@@ -15,6 +15,15 @@ SHA_PATTERN = re.compile(r"[0-9a-f]{40}")
 FROZEN_MODEL_ID = "google/gemma-3-27b-it"
 FROZEN_MODEL_REVISION = "005ad3404e59d6023443cb575daa05336842228a"
 FROZEN_SEED = 20260813
+FROZEN_JLENS_CONTROL_SET_ID = "jlens_concrete_nouns_representative_v1"
+FROZEN_JLENS_CONTROL_SOURCE_METHOD = "researcher_constructed_representative_v1"
+FROZEN_JLENS_CONTROL_MANIFEST = "configs/jlens_concrete_nouns.representative_v1.json"
+FROZEN_JLENS_CONTROL_MANIFEST_SHA256 = (
+    "5418a352af7f587cfe5a0228bb534500bb0af6fab5f7500ad48b2cf124019fad"
+)
+FROZEN_JLENS_CONTROL_LIST_SHA256 = (
+    "8a10db2e6c3ec9e8c3c8c919b99b2fb60a4a1dc7650a877c07268476069fc4c5"
+)
 
 
 class ConstructConfigError(ValueError):
@@ -179,11 +188,34 @@ def load_construct_config(path: Path) -> ConstructConfig:
     ):
         raise ConstructConfigError("official Activation Oracle control contract changed")
 
+    j_lens = artifact_specs["j_lens"]
+    expected_jlens_controls = {
+        "primary_control_set_id": FROZEN_JLENS_CONTROL_SET_ID,
+        "primary_control_source_method": FROZEN_JLENS_CONTROL_SOURCE_METHOD,
+        "primary_control_manifest": FROZEN_JLENS_CONTROL_MANIFEST,
+        "primary_control_manifest_sha256": FROZEN_JLENS_CONTROL_MANIFEST_SHA256,
+        "primary_control_list_sha256": FROZEN_JLENS_CONTROL_LIST_SHA256,
+    }
+    if any(j_lens.metadata.get(key) != value for key, value in expected_jlens_controls.items()):
+        raise ConstructConfigError(
+            "J-Lens representative-v1 primary-control contract changed"
+        )
+
     datasets = _require_mapping(root["datasets"], "datasets")
     if set(datasets) != {"evalawarebench", "devbunova", "fortress", "sad", "petri", "wildchat"}:
         raise ConstructConfigError("dataset registry does not match the frozen source design")
     for name, item in datasets.items():
         _require_sha(_require_mapping(item, f"datasets.{name}").get("revision"), f"datasets.{name}.revision")
+    splits = _require_mapping(root["splits"], "splits")
+    if (
+        splits.get("development_fraction") != 0.75
+        or splits.get("locked_test_fraction") != 0.25
+        or splits.get("grouped") is not True
+        or splits.get("locked_test_only_sources") != ["evalawarebench", "fortress"]
+    ):
+        raise ConstructConfigError(
+            "split contract must remain grouped 75/25 with EvalAwareBench and FORTRESS locked-test only"
+        )
     execution = _require_mapping(root["execution"], "execution")
     if execution.get("label_permutations") != 1000 or execution.get("bootstrap_replicates") != 10000:
         raise ConstructConfigError("control and bootstrap repeat counts are frozen at 1,000 and 10,000")

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Literal, Mapping
@@ -90,6 +91,7 @@ def prepare_artifacts(
     manifest_path: Path,
     *,
     accept_gemma_terms: bool = False,
+    accept_unverified_source_terms: bool = False,
 ) -> Path:
     """Download exact snapshots and record every selected file hash."""
 
@@ -104,6 +106,7 @@ def prepare_artifacts(
     terms_report = evaluate_source_terms(
         config,
         accept_gemma_terms=accept_gemma_terms,
+        accept_unverified_source_terms=accept_unverified_source_terms,
         include_datasets=False,
     )
     require_compatible_source_terms(terms_report)
@@ -168,7 +171,9 @@ def prepare_artifacts(
         "status": "ready",
         "created_at_utc": _utc_now(),
         "config_sha256": config.sha256,
-        "terms_acknowledged": True,
+        "gemma_terms_acknowledged": True,
+        "source_terms_status": terms_report["status"],
+        "unverified_terms_acceptance": terms_report["unverified_terms_acceptance"],
         "source_terms_report_sha256": terms_report["report_sha256"],
         "source_terms_report": terms_report,
         "artifacts": records,
@@ -311,12 +316,23 @@ def main() -> None:
         action="store_true",
         help="Confirm that the Gemma terms were accepted on Hugging Face.",
     )
+    parser.add_argument(
+        "--accept-unverified-source-terms",
+        action="store_true",
+        default=os.environ.get("EA_ACCEPT_UNVERIFIED_SOURCE_TERMS") == "1",
+        help=(
+            "Acknowledge that the exact pinned AO adapter remains unlicensed; "
+            "this is not a license finding. Also settable with "
+            "EA_ACCEPT_UNVERIFIED_SOURCE_TERMS=1."
+        ),
+    )
     args = parser.parse_args()
     result = prepare_artifacts(
         args.config,
         args.runtime_root,
         args.manifest,
         accept_gemma_terms=args.accept_gemma_terms,
+        accept_unverified_source_terms=args.accept_unverified_source_terms,
     )
     print(f"[artifacts] READY {result}")
 

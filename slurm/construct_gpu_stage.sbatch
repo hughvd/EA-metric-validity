@@ -1,14 +1,14 @@
 #!/bin/bash
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
-#SBATCH --cpus-per-task=16
-# GPU model/count is supplied by scripts/submit_construct_full.sh.
-#SBATCH --mem=256G
-#SBATCH --time=36:00:00
+#SBATCH --cpus-per-task=4
+#SBATCH --gpus=nvidia_h100_80gb_hbm3:1
+#SBATCH --mem=64G
+#SBATCH --time=24:00:00
 #SBATCH --job-name=ea-cv-gpu
 #SBATCH --account=kempner_dam_lab
-#SBATCH --partition=kempner
-#SBATCH --constraint=a100
+#SBATCH --partition=kempner_h100
+#SBATCH --constraint=h100
 #SBATCH --open-mode=truncate
 #SBATCH --mail-type=END,FAIL
 #SBATCH --mail-user=hughvandeventer@g.harvard.edu

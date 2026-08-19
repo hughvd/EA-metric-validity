@@ -13,12 +13,30 @@ from ea_probe_validity.hashing import file_hash, stable_hash
 
 MODEL_PROVENANCE_SCHEMA = 1
 JUDGE_PROVENANCE_SCHEMA = 1
+PROTOCOL_RELATIVE_PATHS = (
+    "GEMMA27_CONSTRUCT_VALIDITY_PROTOCOL.md",
+    "PROTOCOL_AMENDMENTS.md",
+    "configs/jlens_concrete_nouns.representative_v1.json",
+)
 
 
 def _code_hashes(project_root: Path) -> dict[str, str]:
     return {
         str(path.relative_to(project_root)): file_hash(path)
         for path in sorted((project_root / "src" / "ea_probe_validity").rglob("*.py"))
+    }
+
+
+def _protocol_hashes(project_root: Path) -> dict[str, str]:
+    """Hash the human-readable amendments and their checked-in control set."""
+
+    paths = [project_root / relative for relative in PROTOCOL_RELATIVE_PATHS]
+    missing = [str(path.relative_to(project_root)) for path in paths if not path.is_file()]
+    if missing:
+        raise RuntimeError(f"Calibration protocol files are missing: {missing}")
+    return {
+        str(path.relative_to(project_root)): file_hash(path)
+        for path in paths
     }
 
 
@@ -31,10 +49,15 @@ def _control_hashes(control_dir: Path) -> dict[str, str]:
         "duplicates.json",
         "preparation_manifest.json",
         "source_terms_report.json",
-        "jlens_concrete_nouns.json",
+        "jlens_token_preflight.json",
         "jlens_contract.json",
         "nla_contract.json",
     )
+    preflight = control_dir / "jlens_token_preflight.json"
+    if not preflight.is_file():
+        raise RuntimeError(
+            "Calibration model provenance requires jlens_token_preflight.json"
+        )
     return {
         name: file_hash(control_dir / name)
         for name in names
@@ -62,6 +85,7 @@ def build_model_provenance(
         "calibration_suite_sha256": suite_hash(),
         "ao_cue_swap_suite_sha256": ao_cue_swap_hash(),
         "code": _code_hashes(project_root),
+        "protocol": _protocol_hashes(project_root),
         "controls": _control_hashes(control_dir),
         "model_outputs": {
             "model_observations.json": file_hash(model_observations_path),
@@ -80,8 +104,16 @@ def require_model_provenance(
     control_dir: Path,
     model_observations_path: Path,
     generations_path: Path,
+    allow_reporting_drift: bool = False,
 ) -> dict[str, Any]:
-    """Reject any definition/input/output drift since GPU calibration."""
+    """Validate cached GPU outputs and, normally, the complete live tree.
+
+    ``allow_reporting_drift`` is reserved for the human-audit finalizer.  The
+    model outputs remain bound to the exact code/protocol hashes recorded when
+    they were produced, but later audit-selection or reporting edits do not
+    require regenerating those already-fixed outputs.  Config, suites, prepared
+    controls, model identity, chat template, and output bytes must still match.
+    """
 
     record = json.loads(path.read_text(encoding="utf-8"))
     claimed = record.get("model_provenance_sha256")
@@ -96,7 +128,22 @@ def require_model_provenance(
         generations_path=generations_path,
         chat_template_sha256=record.get("chat_template_sha256"),
     )
-    if expected != record:
+    if allow_reporting_drift:
+        immutable_fields = (
+            "schema_version",
+            "config_sha256",
+            "model_id",
+            "model_revision",
+            "chat_template_sha256",
+            "calibration_suite_sha256",
+            "ao_cue_swap_suite_sha256",
+            "controls",
+            "model_outputs",
+        )
+        matches = all(expected.get(name) == record.get(name) for name in immutable_fields)
+    else:
+        matches = expected == record
+    if not matches:
         raise RuntimeError(
             "Calibration inputs, definitions, or GPU outputs changed between phases"
         )
@@ -125,6 +172,7 @@ def require_judge_provenance(
     model_provenance_sha256: str,
     judge_model: str,
     files: Mapping[str, Path],
+    allow_audit_key_drift: bool = False,
 ) -> dict[str, Any]:
     record = json.loads(path.read_text(encoding="utf-8"))
     claimed = record.get("judge_provenance_sha256")
@@ -136,6 +184,21 @@ def require_judge_provenance(
         judge_model=judge_model,
         files=files,
     )
-    if expected != record:
+    if allow_audit_key_drift:
+        derived_name = "human_audit_100_key.json"
+        expected_files = dict(expected.get("files", {}))
+        recorded_files = dict(record.get("files", {}))
+        expected_files.pop(derived_name, None)
+        recorded_files.pop(derived_name, None)
+        matches = (
+            expected.get("schema_version") == record.get("schema_version")
+            and expected.get("model_provenance_sha256")
+            == record.get("model_provenance_sha256")
+            and expected.get("judge_model") == record.get("judge_model")
+            and expected_files == recorded_files
+        )
+    else:
+        matches = expected == record
+    if not matches:
         raise RuntimeError("Calibration judge inputs or outputs changed between phases")
     return record

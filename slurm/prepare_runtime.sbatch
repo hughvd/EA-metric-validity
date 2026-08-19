@@ -6,7 +6,7 @@
 #SBATCH --time=06:00:00
 #SBATCH --job-name=ea-prepare
 #SBATCH --account=dam_lab
-#SBATCH --partition=shared
+#SBATCH --partition=sapphire
 #SBATCH --open-mode=truncate
 #SBATCH --mail-type=FAIL
 #SBATCH --mail-user=hughvandeventer@g.harvard.edu

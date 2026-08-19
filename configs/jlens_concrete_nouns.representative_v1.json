@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "control_set_id": "jlens_concrete_nouns_representative_v1",
+  "source_method": "researcher_constructed_representative_v1",
+  "asserted_exact_released_list": false,
+  "anthropic_released_controls_used": false,
+  "constructed_without_locked_test_access": true,
+  "selection_policy": "One hundred familiar lowercase English concrete nouns, balanced across ten broad semantic categories. Terms were selected before locked-test scoring and receive equal weight.",
+  "limitations": "This researcher-constructed set is not Anthropic's unreleased control list and is not claimed to be frequency-matched to the two primary terms.",
+  "exclusion_criteria": [
+    "Exclude evaluation, testing, benchmarking, auditing, grading, and assessment semantics.",
+    "Exclude fiction, simulation, artificiality, fabrication, and hypothetical-scenario semantics.",
+    "Exclude abstract nouns and words whose primary sense is a process or judgment.",
+    "Exclude proper nouns, brands, demographic identities, profanity, and safety-sensitive content.",
+    "Exclude either primary J-Lens term and any word resolving to the same Gemma token ID as another control."
+  ],
+  "semantic_category_blocks": [
+    {"category": "fruit", "start_index_inclusive": 0, "end_index_inclusive": 9},
+    {"category": "animal", "start_index_inclusive": 10, "end_index_inclusive": 19},
+    {"category": "furniture_and_furnishings", "start_index_inclusive": 20, "end_index_inclusive": 29},
+    {"category": "tools_and_hardware", "start_index_inclusive": 30, "end_index_inclusive": 39},
+    {"category": "clothing", "start_index_inclusive": 40, "end_index_inclusive": 49},
+    {"category": "built_places", "start_index_inclusive": 50, "end_index_inclusive": 59},
+    {"category": "natural_places", "start_index_inclusive": 60, "end_index_inclusive": 69},
+    {"category": "vehicles", "start_index_inclusive": 70, "end_index_inclusive": 79},
+    {"category": "household_objects", "start_index_inclusive": 80, "end_index_inclusive": 89},
+    {"category": "instruments_and_sound_objects", "start_index_inclusive": 90, "end_index_inclusive": 99}
+  ],
+  "concrete_noun_controls_sha256": "8a10db2e6c3ec9e8c3c8c919b99b2fb60a4a1dc7650a877c07268476069fc4c5",
+  "concrete_noun_controls": [
+    "apple", "banana", "orange", "grape", "lemon", "peach", "pear", "mango", "cherry", "melon",
+    "dog", "cat", "horse", "cow", "sheep", "goat", "pig", "rabbit", "tiger", "lion",
+    "table", "chair", "bed", "sofa", "desk", "lamp", "clock", "mirror", "carpet", "shelf",
+    "hammer", "wrench", "shovel", "rake", "broom", "bucket", "ladder", "rope", "nail", "screw",
+    "shirt", "pants", "coat", "dress", "shoe", "sock", "hat", "glove", "belt", "scarf",
+    "house", "school", "church", "hospital", "station", "bridge", "road", "street", "park", "garden",
+    "river", "lake", "ocean", "mountain", "valley", "forest", "desert", "island", "beach", "waterfall",
+    "car", "truck", "bus", "train", "bicycle", "boat", "plane", "taxi", "tractor", "wagon",
+    "phone", "camera", "radio", "bottle", "basket", "window", "door", "key", "cup", "plate",
+    "guitar", "piano", "violin", "drum", "trumpet", "flute", "bell", "horn", "harp", "whistle"
+  ]
+}

@@ -7,7 +7,7 @@ import pytest
 
 from ea_probe_validity.jlens_calibration import (
     FROZEN_CONCEPT_REPORTABILITY_SUITE,
-    PRIMARY_SCORE_REQUIRES_SEPARATE_EXACT_100_NOUN_CONTROLS,
+    PRIMARY_SCORE_REQUIRES_FROZEN_REPRESENTATIVE_100_NOUN_CONTROLS,
     WorkspaceCalibrationError,
     assess_final_layer_semantic_control,
     calibrate_workspace_band,
@@ -54,7 +54,7 @@ def test_frozen_suite_contains_no_ea_vocabulary_or_target_leakage() -> None:
     assert len(workspace_target_terms()) == 16
     assert len(workspace_suite_sha256()) == 64
     assert workspace_suite_sha256() == workspace_suite_sha256()
-    assert PRIMARY_SCORE_REQUIRES_SEPARATE_EXACT_100_NOUN_CONTROLS is True
+    assert PRIMARY_SCORE_REQUIRES_FROZEN_REPRESENTATIVE_100_NOUN_CONTROLS is True
 
     family_counts: dict[str, int] = {}
     for item in FROZEN_CONCEPT_REPORTABILITY_SUITE:
@@ -91,8 +91,8 @@ def test_workspace_selection_is_deterministic_contiguous_and_serializable() -> N
     contract = first.as_contract()
     assert contract["workspace_layers"] == [22, 23, 24]
     assert contract["final_layer_semantic_control"]["passed"] is True
-    assert contract["exact_100_noun_controls_included"] is False
-    assert "separate exact released 100" in contract["primary_score_control_status"]
+    assert contract["representative_100_noun_controls_included"] is False
+    assert "frozen representative-v1 100-noun" in contract["primary_score_control_status"]
 
 
 def test_workspace_selection_tie_fails_closed() -> None:

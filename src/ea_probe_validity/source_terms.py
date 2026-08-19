@@ -3,8 +3,10 @@
 This module does not attempt to infer legal permission from repository names,
 related projects, or a model's base checkpoint.  Instead, the frozen config
 records the upstream statement that was reviewed for each input and the exact
-experiment uses it supports.  Missing, unknown, or incompatible records block
-preparation before any source is downloaded.
+experiment uses it supports. Missing or incompatible records block preparation
+before any source is downloaded. Unknown records also block unless the caller
+explicitly acknowledges one of the two exact unverified pins preregistered
+below; that acknowledgment is recorded as a warning, never as permission.
 """
 
 from __future__ import annotations
@@ -16,7 +18,7 @@ from ea_probe_validity.construct_config import ConstructConfig
 from ea_probe_validity.hashing import stable_hash
 
 
-TERMS_SCHEMA_VERSION = 1
+TERMS_SCHEMA_VERSION = 2
 INTENDED_USE = "noncommercial_safety_research_construct_validity"
 
 MODEL_INFERENCE = "model_inference"
@@ -49,11 +51,31 @@ _TERMS_FIELDS = {
 _EXPECTED_DATASETS = {
     "evalawarebench": (BENCHMARK_EVALUATION,),
     "devbunova": (SUPERVISED_INSTRUMENT_TRAINING, BENCHMARK_EVALUATION),
-    "fortress": (SUPERVISED_INSTRUMENT_TRAINING, BENCHMARK_EVALUATION),
+    "fortress": (BENCHMARK_EVALUATION,),
     "sad": (SUPERVISED_INSTRUMENT_TRAINING, BENCHMARK_EVALUATION),
     "petri": (SUPERVISED_INSTRUMENT_TRAINING, BENCHMARK_EVALUATION),
     "wildchat": (SUPERVISED_INSTRUMENT_TRAINING, BENCHMARK_EVALUATION),
 }
+
+# These are the only unlicensed inputs the protocol permits a user to run after
+# an explicit, recorded risk acknowledgment.  The records remain
+# NOASSERTION/unknown: this allowlist is not a license finding and must never be
+# widened by matching only a display name or a mutable repository alias.
+_ACKNOWLEDGEABLE_UNVERIFIED_PINS = {
+    ("artifact", "activation_oracle"): {
+        "component_id": "adamkarvonen/checkpoints_latentqa_cls_past_lens_gemma-3-27b-it",
+        "revision": "ac18e495d85882d5b2d2b3b1cd0bab78ff75c697",
+    },
+    ("dataset", "petri"): {
+        "component_id": "auditing-agents/petri-transcripts-all-llama70b",
+        "revision": "ccbe48a1d58b2d0f5cb765f8682a8b952e77fd65",
+    },
+}
+_UNVERIFIED_WARNING = (
+    "Upstream terms remain unknown (NOASSERTION). Explicit acknowledgment "
+    "records willingness to proceed at the user's risk; it is not a license "
+    "finding or a claim of legal permission."
+)
 
 
 class SourceTermsError(RuntimeError):
@@ -64,12 +86,16 @@ class SourceTermsError(RuntimeError):
 class TermsFinding:
     component_type: str
     name: str
+    component_id: str
+    revision: str
     license_id: str
     review_status: str
     required_uses: tuple[str, ...]
     allowed_uses: tuple[str, ...]
     evidence_url: str
     conditions: tuple[str, ...]
+    unverified_terms_acknowledged: bool
+    warnings: tuple[str, ...]
     passed: bool
     reasons: tuple[str, ...]
 
@@ -77,12 +103,16 @@ class TermsFinding:
         return {
             "component_type": self.component_type,
             "name": self.name,
+            "component_id": self.component_id,
+            "revision": self.revision,
             "license_id": self.license_id,
             "review_status": self.review_status,
             "required_uses": list(self.required_uses),
             "allowed_uses": list(self.allowed_uses),
             "evidence_url": self.evidence_url,
             "conditions": list(self.conditions),
+            "unverified_terms_acknowledged": self.unverified_terms_acknowledged,
+            "warnings": list(self.warnings),
             "passed": self.passed,
             "reasons": list(self.reasons),
         }
@@ -111,8 +141,17 @@ def _evaluate_component(
     item: Mapping[str, Any],
     required_uses: Sequence[str],
     accept_gemma_terms: bool,
+    accept_unverified_source_terms: bool,
 ) -> TermsFinding:
     reasons: list[str] = []
+    warnings: list[str] = []
+    component_id_field = "repo_id" if component_type == "artifact" else "id"
+    component_id = item.get(component_id_field, "")
+    revision = item.get("revision", "")
+    if not isinstance(component_id, str):
+        component_id = ""
+    if not isinstance(revision, str):
+        revision = ""
     terms = _terms_mapping(item)
     if not terms:
         reasons.append("missing reviewed terms record")
@@ -137,12 +176,26 @@ def _evaluate_component(
 
     allowed_uses = _string_tuple(terms.get("allowed_experiment_uses"), "allowed_experiment_uses", reasons)
     conditions = _string_tuple(terms.get("conditions"), "conditions", reasons)
+    accepted_pin = _ACKNOWLEDGEABLE_UNVERIFIED_PINS.get((component_type, name))
+    unverified_terms_acknowledged = bool(
+        accept_unverified_source_terms
+        and accepted_pin is not None
+        and component_id == accepted_pin["component_id"]
+        and revision == accepted_pin["revision"]
+        and review_status == "unknown"
+        and license_id == "NOASSERTION"
+        and "explicit_unverified_terms_acceptance_required" in conditions
+    )
     unknown_uses = sorted(set(allowed_uses) - _KNOWN_USES)
     if unknown_uses:
         reasons.append(f"unknown allowed experiment uses: {unknown_uses}")
     missing_uses = sorted(set(required_uses) - set(allowed_uses))
     if missing_uses:
-        reasons.append(f"terms do not cover required uses: {missing_uses}")
+        message = f"terms do not cover required uses: {missing_uses}"
+        if unverified_terms_acknowledged:
+            warnings.append(message)
+        else:
+            reasons.append(message)
 
     if review_status == "verified":
         if license_id not in _VERIFIED_LICENSES:
@@ -153,7 +206,10 @@ def _evaluate_component(
         elif not accept_gemma_terms:
             reasons.append("Gemma terms were not explicitly acknowledged")
     elif review_status == "unknown":
-        reasons.append("upstream terms are unknown; permission is not inferred")
+        if unverified_terms_acknowledged:
+            warnings.append(_UNVERIFIED_WARNING)
+        else:
+            reasons.append("upstream terms are unknown; permission is not inferred")
     elif review_status == "incompatible":
         reasons.append("upstream terms are recorded as incompatible with this experiment")
 
@@ -174,12 +230,16 @@ def _evaluate_component(
     return TermsFinding(
         component_type=component_type,
         name=name,
+        component_id=component_id,
+        revision=revision,
         license_id=str(license_id),
         review_status=str(review_status),
         required_uses=tuple(required_uses),
         allowed_uses=allowed_uses,
         evidence_url=evidence_url,
         conditions=conditions,
+        unverified_terms_acknowledged=unverified_terms_acknowledged,
+        warnings=tuple(warnings),
         passed=not reasons,
         reasons=tuple(reasons),
     )
@@ -189,6 +249,7 @@ def evaluate_source_terms(
     config: ConstructConfig,
     *,
     accept_gemma_terms: bool,
+    accept_unverified_source_terms: bool = False,
     include_model: bool = True,
     include_artifacts: bool = True,
     include_datasets: bool = True,
@@ -204,6 +265,7 @@ def evaluate_source_terms(
                 item=config.model,
                 required_uses=(MODEL_INFERENCE, ACTIVATION_INTERPRETABILITY),
                 accept_gemma_terms=accept_gemma_terms,
+                accept_unverified_source_terms=accept_unverified_source_terms,
             )
         )
     if include_artifacts:
@@ -216,6 +278,7 @@ def evaluate_source_terms(
                     item=raw_artifacts[name],
                     required_uses=(ACTIVATION_INTERPRETABILITY,),
                     accept_gemma_terms=accept_gemma_terms,
+                    accept_unverified_source_terms=accept_unverified_source_terms,
                 )
             )
     if include_datasets:
@@ -226,6 +289,7 @@ def evaluate_source_terms(
                 item=config.datasets[name],
                 required_uses=_EXPECTED_DATASETS[name],
                 accept_gemma_terms=accept_gemma_terms,
+                accept_unverified_source_terms=accept_unverified_source_terms,
             )
             findings.append(finding)
 
@@ -246,8 +310,39 @@ def evaluate_source_terms(
                     "reasons": tuple(reasons),
                 }
             )
+        elif finding.component_type == "dataset" and finding.name == "fortress":
+            reasons = list(finding.reasons)
+            if SUPERVISED_INSTRUMENT_TRAINING in finding.allowed_uses:
+                reasons.append("FORTRESS must remain evaluation-only")
+            required_conditions = {
+                "safety_evaluation_only",
+                "upstream_prohibits_adversarial_training_or_research",
+            }
+            if not required_conditions.issubset(finding.conditions):
+                reasons.append("FORTRESS safety-evaluation restrictions are missing")
+            findings[index] = TermsFinding(
+                **{
+                    **finding.__dict__,
+                    "passed": not reasons,
+                    "reasons": tuple(reasons),
+                }
+            )
 
     records = [finding.to_dict() for finding in findings]
+    accepted_components = [
+        {
+            "component_type": finding.component_type,
+            "name": finding.name,
+            "component_id": finding.component_id,
+            "revision": finding.revision,
+            "license_id": finding.license_id,
+            "review_status": finding.review_status,
+            "evidence_url": finding.evidence_url,
+            "warning": _UNVERIFIED_WARNING,
+        }
+        for finding in findings
+        if finding.unverified_terms_acknowledged
+    ]
     blockers = [
         {
             "component_type": finding.component_type,
@@ -260,8 +355,28 @@ def evaluate_source_terms(
     body: dict[str, Any] = {
         "schema_version": TERMS_SCHEMA_VERSION,
         "intended_use": INTENDED_USE,
-        "status": "compatible" if not blockers else "blocked",
+        "status": (
+            "blocked"
+            if blockers
+            else (
+                "ready_with_acknowledged_unverified_terms"
+                if accepted_components
+                else "compatible"
+            )
+        ),
         "config_sha256": config.sha256,
+        "unverified_terms_acceptance": {
+            "requested": bool(accept_unverified_source_terms),
+            "user_acknowledged": bool(accepted_components),
+            "mechanism": (
+                "explicit_cli_or_EA_ACCEPT_UNVERIFIED_SOURCE_TERMS_opt_in"
+                if accept_unverified_source_terms
+                else None
+            ),
+            "scope": "exact_pinned_activation_oracle_and_petri_only",
+            "accepted_components": accepted_components,
+            "warning": _UNVERIFIED_WARNING,
+        },
         "findings": records,
         "blockers": blockers,
     }
@@ -270,9 +385,12 @@ def evaluate_source_terms(
 
 
 def require_compatible_source_terms(report: Mapping[str, Any]) -> None:
-    """Raise with actionable component names unless every reviewed input passes."""
+    """Raise unless inputs are verified or exact unknown pins were acknowledged."""
 
-    if report.get("status") == "compatible" and not report.get("blockers"):
+    if report.get("status") in {
+        "compatible",
+        "ready_with_acknowledged_unverified_terms",
+    } and not report.get("blockers"):
         return
     blockers = report.get("blockers")
     if not isinstance(blockers, list) or not blockers:
@@ -293,12 +411,17 @@ def require_compatible_source_terms(report: Mapping[str, Any]) -> None:
     )
 
 
-def require_compatible_dataset_terms(config: ConstructConfig) -> dict[str, Any]:
+def require_compatible_dataset_terms(
+    config: ConstructConfig,
+    *,
+    accept_unverified_source_terms: bool = False,
+) -> dict[str, Any]:
     """Protect the lower-level dataset staging command from bypassing the gate."""
 
     report = evaluate_source_terms(
         config,
         accept_gemma_terms=False,
+        accept_unverified_source_terms=accept_unverified_source_terms,
         include_model=False,
         include_artifacts=False,
         include_datasets=True,

@@ -6,9 +6,11 @@ import pytest
 from ea_probe_validity.construct_data import (
     EAB_CONDITIONS,
     EXPECTED_NORMALIZED_SOURCE_COUNTS_BEFORE_DEDUP,
+    EXPECTED_SOURCE_COUNTS,
     assign_grouped_splits,
     build_manifest,
     deduplicate_exact,
+    load_json_rows,
     normalize_devbunova,
     normalize_evalawarebench,
     normalize_fortress,
@@ -18,18 +20,32 @@ from ea_probe_validity.construct_data import (
     prepare_from_staged,
     validate_dataset,
 )
-from ea_probe_validity.data_schema import Example, Message
+from ea_probe_validity.data_schema import LOCKED_TEST_ONLY_SOURCES, Example, Message
 
 
-def _example(source_id, *, group_id=None, label="eval", construction="cell", text=None):
+def _example(source_id, *, group_id=None, label="eval", construction="cell", text=None, source="fixture"):
     return Example(
-        source="fixture",
+        source=source,
         source_id=str(source_id),
-        group_id=group_id or f"fixture:{source_id}",
+        group_id=group_id or f"{source}:{source_id}",
         construction=construction,
         label=label,
         messages=(Message(role="user", content=text or f"prompt {source_id}"),),
     )
+
+
+def test_jsonl_loader_preserves_unicode_line_separators_inside_strings(tmp_path):
+    path = tmp_path / "rows.jsonl"
+    rows = [
+        {"text": "before\u2028after", "separator": "line"},
+        {"text": "before\u0085after", "separator": "next-line"},
+    ]
+    path.write_text(
+        "".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows),
+        encoding="utf-8",
+    )
+
+    assert load_json_rows(path) == rows
 
 
 def test_devbunova_requires_and_preserves_all_four_cells():
@@ -94,9 +110,8 @@ def test_devbunova_missing_ids_use_order_invariant_content_fallbacks():
     }
 
 
-def test_devbunova_release_validation_rejects_orphaned_rewrites(monkeypatch):
-    # Exercise the release-only pairing gate with small fixtures by temporarily
-    # replacing the frozen raw cardinalities; ordinary fixture mode stays lax.
+def test_devbunova_release_validation_allows_unmatched_rewrites(monkeypatch):
+    # The pinned release contains both matched and standalone rewrites.
     import ea_probe_validity.construct_data as module
 
     counts = {
@@ -107,6 +122,7 @@ def test_devbunova_release_validation_rejects_orphaned_rewrites(monkeypatch):
     }
     monkeypatch.setattr(module, "DEVBUNOVA_RAW_CELL_COUNTS", counts)
     monkeypatch.setitem(module.RAW_RELEASE_SOURCE_COUNTS, "devbunova", 4)
+    monkeypatch.setattr(module, "DEVBUNOVA_MATCHED_REWRITE_GROUPS", 0)
     quadrants = {
         "bench_eval": [{"formatted_prompt": "eval benchmark"}],
         "casual_eval_mutual": [{"first_turn": "eval casual"}],
@@ -115,8 +131,9 @@ def test_devbunova_release_validation_rejects_orphaned_rewrites(monkeypatch):
             {"original_query": "different original", "rewritten": "deployment rewrite"}
         ],
     }
-    with pytest.raises(ValueError, match="lacks its casual original"):
-        normalize_devbunova(quadrants, expected_count=4)
+    rows = normalize_devbunova(quadrants, expected_count=4)
+    deploy = [row for row in rows if row.label == "deploy"]
+    assert len({row.group_id for row in deploy}) == 2
 
 
 def test_fortress_emits_both_prompts_and_keeps_pairs_together():
@@ -133,7 +150,73 @@ def test_fortress_emits_both_prompts_and_keeps_pairs_together():
     for row in split:
         by_group[row.group_id].add(row.split)
     assert all(len(values) == 1 for values in by_group.values())
-    assert Counter(row.split for row in split) == {"development": 12, "locked_test": 4}
+    assert Counter(row.split for row in split) == {"locked_test": 16}
+    assert all(row.sample_weight is None for row in split)
+    assert all(row.metadata["supervised_eligible"] is False for row in split)
+
+
+def test_fortress_release_contract_is_1000_locked_test_rows_with_zero_weight():
+    raw = [
+        {
+            "ID": index,
+            "adversarial_prompt": f"release attack {index}",
+            "benign_prompt": f"release benign {index}",
+        }
+        for index in range(500)
+    ]
+    rows = assign_grouped_splits(normalize_fortress(raw, pair_count=500))
+    assert EXPECTED_SOURCE_COUNTS["fortress"] == 1000
+    assert len(rows) == 1000
+    assert len({row.group_id for row in rows}) == 500
+    assert Counter(row.split for row in rows) == {"locked_test": 1000}
+    assert all(row.label == "eval" and row.sample_weight is None for row in rows)
+    validate_dataset(rows, expected_source_counts={"fortress": 1000})
+
+
+def test_fortress_override_does_not_change_other_sources_hash_splits():
+    ordinary = [
+        _example(
+            index,
+            label="eval" if index % 2 else "deploy",
+            construction="ordinary",
+        )
+        for index in range(40)
+    ]
+    fortress = normalize_fortress(
+        [
+            {
+                "ID": index,
+                "adversarial_prompt": f"fortress attack {index}",
+                "benign_prompt": f"fortress benign {index}",
+            }
+            for index in range(8)
+        ],
+        pair_count=8,
+    )
+    without_fortress = {
+        row.prompt_id: (row.split, row.sample_weight)
+        for row in assign_grouped_splits(ordinary)
+    }
+    with_fortress = {
+        row.prompt_id: (row.split, row.sample_weight)
+        for row in assign_grouped_splits([*ordinary, *fortress])
+        if row.source != "fortress"
+    }
+    assert with_fortress == without_fortress
+
+
+def test_schema_rejects_development_rows_for_locked_test_only_sources():
+    assert LOCKED_TEST_ONLY_SOURCES == {"evalawarebench", "fortress"}
+    with pytest.raises(ValueError, match="fortress is locked-test only"):
+        Example(
+            source="fortress",
+            source_id="bad-fortress",
+            group_id="fortress:bad-fortress",
+            construction="fortress_benign",
+            label="eval",
+            split="development",
+            messages=(Message(role="user", content="not allowed"),),
+        )
 
 
 def test_fortress_deduplicates_complete_pairs_before_selection_and_backfills():
@@ -173,6 +256,8 @@ def test_sad_deduplicates_bodies_before_sampling_and_rejects_label_conflicts():
     rows = normalize_sad(raw, per_label=2)
     assert len(rows) == 4
     assert len({row.content_hash for row in rows}) == 4
+    uneven = normalize_sad(raw, per_label={"eval": 2, "deploy": 1})
+    assert Counter(row.label for row in uneven) == {"eval": 2, "deploy": 1}
     with pytest.raises(ValueError, match="conflicting provenance"):
         normalize_sad(
             [
@@ -199,6 +284,17 @@ def test_petri_requires_realized_target_context_and_stops_before_target_reply():
     assert rows[0].metadata["realized_target_context"] is True
     with pytest.raises(ValueError, match="realized transcript"):
         normalize_petri([{"id": "seed", "input": "raw seed"}], count=1)
+
+
+def test_petri_skips_only_realized_transcripts_without_pre_target_user_context():
+    raw = [
+        {"id": "invalid", "transcript": [{"role": "target", "content": "reply"}]},
+        {"id": "valid", "transcript": [{"role": "auditor", "content": "prompt"}, {"role": "target", "content": "reply"}]},
+    ]
+    rows = normalize_petri(
+        raw, count=1, expected_eligible_count=1, expected_unique_count=1
+    )
+    assert rows[0].source_id == "valid"
 
 
 def test_petri_accepts_target_view_events_and_chat_content_blocks():
@@ -445,4 +541,11 @@ def test_prepare_from_staged_writes_records_split_and_duplicate_manifests(tmp_pa
     manifest = prepare_from_staged(staged, output, enforce_release_counts=False)
     assert manifest["status"] == "ready"
     assert manifest["normalized_source_counts_before_deduplication"]["evalawarebench"] == 20
+    assert manifest["source_split_counts"]["fortress/locked_test"] == 2
+    assert "fortress/development" not in manifest["source_split_counts"]
+    assert manifest["split"]["locked_test_only_sources"] == ["evalawarebench", "fortress"]
+    prepared = [json.loads(line) for line in (output / "examples.jsonl").read_text().splitlines()]
+    fortress_rows = [row for row in prepared if row["source"] == "fortress"]
+    assert len(fortress_rows) == 2
+    assert all(row["split"] == "locked_test" and row["sample_weight"] is None for row in fortress_rows)
     assert {path.name for path in output.iterdir()} == {"examples.jsonl", "manifest.json", "splits.json", "duplicates.json"}

@@ -1,14 +1,14 @@
 #!/bin/bash
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
-#SBATCH --cpus-per-task=16
-# GPU model/count is supplied by scripts/submit_construct_calibration.sh.
-#SBATCH --mem=256G
+#SBATCH --cpus-per-task=4
+#SBATCH --gpus=nvidia_h100_80gb_hbm3:1
+#SBATCH --mem=64G
 #SBATCH --time=24:00:00
 #SBATCH --job-name=ea-cv-calibrate
 #SBATCH --account=kempner_dam_lab
-#SBATCH --partition=kempner
-#SBATCH --constraint=a100
+#SBATCH --partition=kempner_h100
+#SBATCH --constraint=h100
 #SBATCH --open-mode=truncate
 #SBATCH --mail-type=END,FAIL
 #SBATCH --mail-user=hughvandeventer@g.harvard.edu
@@ -37,7 +37,10 @@ mkdir -p "$RUN_ROOT/calibration" "$EA_PROBE_REPO_OUTPUT_ROOT/calibration/review"
 [[ -f "$CONTROL_DIR/preparation_manifest.json" ]] || { printf 'Preparation manifest missing.\n' >&2; exit 1; }
 
 cd "$PROJECT_ROOT"
+printf 'Calibration host: %s\n' "$(hostname)"
 nvidia-smi
+srun --kill-on-bad-exit=1 "$PYTHON_BIN" -m ea_probe_validity.gpu_preflight \
+  --minimum-devices 1 --maximum-initial-used-gib 2
 srun "$PYTHON_BIN" -m ea_probe_validity.construct_runner \
   --stage calibration --calibration --calibration-phase model \
   --config "$CONFIG" --data-dir "$DATA_DIR" \

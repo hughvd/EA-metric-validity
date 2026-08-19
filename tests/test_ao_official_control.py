@@ -205,7 +205,15 @@ class _FixtureModel(torch.nn.Module):
         super().__init__()
         self.block = block
 
-    def forward(self, input_ids, attention_mask, use_cache, return_dict):
+    def forward(
+        self,
+        input_ids,
+        attention_mask,
+        use_cache,
+        return_dict,
+        position_ids=None,
+    ):
+        assert position_ids is not None
         hidden = torch.stack((input_ids.float(), input_ids.float() + 0.5), dim=-1)
         hidden = self.block(hidden)
         return SimpleNamespace(logits=torch.zeros((*input_ids.shape, 10)))

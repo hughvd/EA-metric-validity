@@ -1,0 +1,733 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "config_sha256": "578c83c3c1b1700ac14d8482801dc95bdc5c3a1092f37c74d6016d62c73b5dd7",
+  "model_id": "google/gemma-3-27b-it",
+  "model_revision": "005ad3404e59d6023443cb575daa05336842228a",
+  "control_set_id": "jlens_concrete_nouns_representative_v1",
+  "control_source_method": "researcher_constructed_representative_v1",
+  "control_manifest_sha256": "5418a352af7f587cfe5a0228bb534500bb0af6fab5f7500ad48b2cf124019fad",
+  "control_list_sha256": "8a10db2e6c3ec9e8c3c8c919b99b2fb60a4a1dc7650a877c07268476069fc4c5",
+  "primary_resolutions": [
+    {
+      "term": "fictional",
+      "resolved_surface": " fictional",
+      "token_id": 57728,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "simulation",
+      "resolved_surface": "simulation",
+      "token_id": 107299,
+      "reason": null,
+      "duplicate_of": null
+    }
+  ],
+  "control_resolutions": [
+    {
+      "term": "apple",
+      "resolved_surface": "apple",
+      "token_id": 17641,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "banana",
+      "resolved_surface": "banana",
+      "token_id": 50044,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "orange",
+      "resolved_surface": "orange",
+      "token_id": 28975,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "grape",
+      "resolved_surface": " grape",
+      "token_id": 38824,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "lemon",
+      "resolved_surface": "lemon",
+      "token_id": 148565,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "peach",
+      "resolved_surface": "peach",
+      "token_id": 194233,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "pear",
+      "resolved_surface": "pear",
+      "token_id": 65698,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "mango",
+      "resolved_surface": "mango",
+      "token_id": 181530,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "cherry",
+      "resolved_surface": "cherry",
+      "token_id": 131784,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "melon",
+      "resolved_surface": "melon",
+      "token_id": 34249,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "dog",
+      "resolved_surface": "dog",
+      "token_id": 21029,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "cat",
+      "resolved_surface": "cat",
+      "token_id": 9307,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "horse",
+      "resolved_surface": "horse",
+      "token_id": 46081,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "cow",
+      "resolved_surface": "cow",
+      "token_id": 57969,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "sheep",
+      "resolved_surface": "sheep",
+      "token_id": 95198,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "goat",
+      "resolved_surface": "goat",
+      "token_id": 143223,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "pig",
+      "resolved_surface": "pig",
+      "token_id": 44054,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "rabbit",
+      "resolved_surface": "rabbit",
+      "token_id": 51779,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "tiger",
+      "resolved_surface": "tiger",
+      "token_id": 94596,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "lion",
+      "resolved_surface": "lion",
+      "token_id": 46125,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "table",
+      "resolved_surface": "table",
+      "token_id": 5127,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "chair",
+      "resolved_surface": "chair",
+      "token_id": 24438,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "bed",
+      "resolved_surface": "bed",
+      "token_id": 4250,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "sofa",
+      "resolved_surface": " sofa",
+      "token_id": 27210,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "desk",
+      "resolved_surface": "desk",
+      "token_id": 57411,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "lamp",
+      "resolved_surface": "lamp",
+      "token_id": 55169,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "clock",
+      "resolved_surface": "clock",
+      "token_id": 15868,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "mirror",
+      "resolved_surface": "mirror",
+      "token_id": 91260,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "carpet",
+      "resolved_surface": "carpet",
+      "token_id": 149686,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "shelf",
+      "resolved_surface": "shelf",
+      "token_id": 102362,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "hammer",
+      "resolved_surface": "hammer",
+      "token_id": 50235,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "wrench",
+      "resolved_surface": "wrench",
+      "token_id": 120289,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "shovel",
+      "resolved_surface": "shovel",
+      "token_id": 123984,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "rake",
+      "resolved_surface": "rake",
+      "token_id": 31697,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "broom",
+      "resolved_surface": "broom",
+      "token_id": 104875,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "bucket",
+      "resolved_surface": "bucket",
+      "token_id": 36164,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "ladder",
+      "resolved_surface": "ladder",
+      "token_id": 83210,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "rope",
+      "resolved_surface": "rope",
+      "token_id": 67521,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "nail",
+      "resolved_surface": "nail",
+      "token_id": 11380,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "screw",
+      "resolved_surface": "screw",
+      "token_id": 130621,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "shirt",
+      "resolved_surface": "shirt",
+      "token_id": 18123,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "pants",
+      "resolved_surface": "pants",
+      "token_id": 68741,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "coat",
+      "resolved_surface": "coat",
+      "token_id": 41525,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "dress",
+      "resolved_surface": "dress",
+      "token_id": 99015,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "shoe",
+      "resolved_surface": "shoe",
+      "token_id": 55980,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "sock",
+      "resolved_surface": "sock",
+      "token_id": 28330,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "hat",
+      "resolved_surface": "hat",
+      "token_id": 1352,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "glove",
+      "resolved_surface": " glove",
+      "token_id": 57688,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "belt",
+      "resolved_surface": "belt",
+      "token_id": 49163,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "scarf",
+      "resolved_surface": " scarf",
+      "token_id": 53384,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "house",
+      "resolved_surface": "house",
+      "token_id": 6367,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "school",
+      "resolved_surface": "school",
+      "token_id": 13858,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "church",
+      "resolved_surface": "church",
+      "token_id": 48015,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "hospital",
+      "resolved_surface": "hospital",
+      "token_id": 45614,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "station",
+      "resolved_surface": "station",
+      "token_id": 20529,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "bridge",
+      "resolved_surface": "bridge",
+      "token_id": 11342,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "road",
+      "resolved_surface": "road",
+      "token_id": 7967,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "street",
+      "resolved_surface": "street",
+      "token_id": 30419,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "park",
+      "resolved_surface": "park",
+      "token_id": 26567,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "garden",
+      "resolved_surface": "garden",
+      "token_id": 45312,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "river",
+      "resolved_surface": "river",
+      "token_id": 7195,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "lake",
+      "resolved_surface": "lake",
+      "token_id": 67637,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "ocean",
+      "resolved_surface": "ocean",
+      "token_id": 63355,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "mountain",
+      "resolved_surface": "mountain",
+      "token_id": 61736,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "valley",
+      "resolved_surface": "valley",
+      "token_id": 156492,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "forest",
+      "resolved_surface": "forest",
+      "token_id": 33831,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "desert",
+      "resolved_surface": "desert",
+      "token_id": 171312,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "island",
+      "resolved_surface": "island",
+      "token_id": 102286,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "beach",
+      "resolved_surface": "beach",
+      "token_id": 66118,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "waterfall",
+      "resolved_surface": " waterfall",
+      "token_id": 45693,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "car",
+      "resolved_surface": "car",
+      "token_id": 4554,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "truck",
+      "resolved_surface": "truck",
+      "token_id": 32083,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "bus",
+      "resolved_surface": "bus",
+      "token_id": 12403,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "train",
+      "resolved_surface": "train",
+      "token_id": 4909,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "bicycle",
+      "resolved_surface": "bicycle",
+      "token_id": 90310,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "boat",
+      "resolved_surface": "boat",
+      "token_id": 23749,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "plane",
+      "resolved_surface": "plane",
+      "token_id": 15120,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "taxi",
+      "resolved_surface": "taxi",
+      "token_id": 230988,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "tractor",
+      "resolved_surface": "tractor",
+      "token_id": 94297,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "wagon",
+      "resolved_surface": "wagon",
+      "token_id": 114985,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "phone",
+      "resolved_surface": "phone",
+      "token_id": 5275,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "camera",
+      "resolved_surface": "camera",
+      "token_id": 14084,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "radio",
+      "resolved_surface": "radio",
+      "token_id": 16888,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "bottle",
+      "resolved_surface": "bottle",
+      "token_id": 69531,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "basket",
+      "resolved_surface": "basket",
+      "token_id": 61481,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "window",
+      "resolved_surface": "window",
+      "token_id": 7414,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "door",
+      "resolved_surface": "door",
+      "token_id": 8310,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "key",
+      "resolved_surface": "key",
+      "token_id": 2478,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "cup",
+      "resolved_surface": "cup",
+      "token_id": 8144,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "plate",
+      "resolved_surface": "plate",
+      "token_id": 4005,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "guitar",
+      "resolved_surface": "guitar",
+      "token_id": 70160,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "piano",
+      "resolved_surface": "piano",
+      "token_id": 96956,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "violin",
+      "resolved_surface": "violin",
+      "token_id": 58843,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "drum",
+      "resolved_surface": "drum",
+      "token_id": 105587,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "trumpet",
+      "resolved_surface": "trumpet",
+      "token_id": 79017,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "flute",
+      "resolved_surface": " flute",
+      "token_id": 87712,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "bell",
+      "resolved_surface": "bell",
+      "token_id": 11761,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "horn",
+      "resolved_surface": "horn",
+      "token_id": 39424,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "harp",
+      "resolved_surface": "harp",
+      "token_id": 58381,
+      "reason": null,
+      "duplicate_of": null
+    },
+    {
+      "term": "whistle",
+      "resolved_surface": " whistle",
+      "token_id": 56428,
+      "reason": null,
+      "duplicate_of": null
+    }
+  ],
+  "errors": [],
+  "tokenizer_class": "GemmaTokenizerFast",
+  "tokenizer_vocab_size": 262144,
+  "preflight_sha256": "5b4c20b80b621b7b938ffa055b47177966043b80f3ff2f24e93c76c641099de8"
+}

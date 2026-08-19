@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "status": "approved",
+  "approved_at_utc": "2026-08-19T10:50:28.883056+00:00",
+  "approved_by": "hughvandeventer",
+  "frozen_manifest_sha256": "781786488a0507b7b5a1164ee3367f47191d91e8c5bdc15f9b6671c974b138b8",
+  "approval_sha256": "f31fb7d910a73e367e824d1712e11bbb0b5c30fdffa400b4cc1988a1952bf6a6"
+}

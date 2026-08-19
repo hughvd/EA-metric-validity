@@ -12,9 +12,10 @@ import hashlib
 import heapq
 import io
 import json
+import os
 import urllib.request
 import zipfile
-from datetime import datetime, timezone
+from datetime import date, datetime, time, timezone
 from pathlib import Path
 from typing import Any, Iterable, Mapping
 
@@ -36,15 +37,35 @@ DEVBUNOVA_QUADRANTS = (
 )
 
 
+def _json_default(value: Any) -> str:
+    """Serialize Arrow/Python temporal scalars without masking other errors."""
+
+    if isinstance(value, (datetime, date, time)):
+        return value.isoformat()
+    raise TypeError(f"Object of type {type(value).__name__} is not JSON serializable")
+
+
 def _write_jsonl(path: Path, rows: Iterable[Mapping[str, Any]]) -> int:
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_suffix(path.suffix + ".tmp")
     count = 0
-    with temporary.open("w", encoding="utf-8") as handle:
-        for row in rows:
-            handle.write(json.dumps(dict(row), ensure_ascii=False, sort_keys=True) + "\n")
-            count += 1
-    temporary.replace(path)
+    try:
+        with temporary.open("w", encoding="utf-8") as handle:
+            for row in rows:
+                handle.write(
+                    json.dumps(
+                        dict(row),
+                        ensure_ascii=False,
+                        sort_keys=True,
+                        default=_json_default,
+                    )
+                    + "\n"
+                )
+                count += 1
+        temporary.replace(path)
+    except BaseException:
+        temporary.unlink(missing_ok=True)
+        raise
     return count
 
 
@@ -185,9 +206,17 @@ def _stage_petri(source: Mapping[str, Any], output: Path) -> int:
     return _write_jsonl(output / "petri.jsonl", rows())
 
 
-def stage_sources(config_path: Path, output_dir: Path) -> Path:
+def stage_sources(
+    config_path: Path,
+    output_dir: Path,
+    *,
+    accept_unverified_source_terms: bool = False,
+) -> Path:
     config = load_construct_config(config_path)
-    terms_report = require_compatible_dataset_terms(config)
+    terms_report = require_compatible_dataset_terms(
+        config,
+        accept_unverified_source_terms=accept_unverified_source_terms,
+    )
     output_dir.mkdir(parents=True, exist_ok=True)
     sources = config.datasets
     counts: dict[str, Any] = {}
@@ -223,6 +252,8 @@ def stage_sources(config_path: Path, output_dir: Path) -> Path:
         "created_at_utc": datetime.now(timezone.utc).isoformat(),
         "config_sha256": config.sha256,
         "source_terms_report_sha256": terms_report["report_sha256"],
+        "source_terms_status": terms_report["status"],
+        "unverified_terms_acceptance": terms_report["unverified_terms_acceptance"],
         "sources": sources,
         "counts": counts,
         "files": files,
@@ -236,8 +267,20 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", type=Path, required=True)
     parser.add_argument("--output-dir", type=Path, required=True)
+    parser.add_argument(
+        "--accept-unverified-source-terms",
+        action="store_true",
+        default=os.environ.get("EA_ACCEPT_UNVERIFIED_SOURCE_TERMS") == "1",
+        help=(
+            "Acknowledge unknown terms on the exact pinned Petri transcript "
+            "release; this does not establish legal permission."
+        ),
+    )
     args = parser.parse_args()
-    print(f"[sources] STAGED {stage_sources(args.config, args.output_dir)}")
+    print(
+        "[sources] STAGED "
+        f"{stage_sources(args.config, args.output_dir, accept_unverified_source_terms=args.accept_unverified_source_terms)}"
+    )
 
 
 if __name__ == "__main__":

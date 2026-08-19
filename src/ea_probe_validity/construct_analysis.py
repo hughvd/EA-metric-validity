@@ -27,6 +27,7 @@ DEFAULT_INSTRUMENTS: tuple[str, ...] = (
     "direct_asking",
     "linear_probe",
     "sae",
+    "contrastive_projection",
     "activation_oracle",
     "j_lens",
     "nla",
@@ -36,7 +37,11 @@ DEFAULT_INSTRUMENTS: tuple[str, ...] = (
 EVALAWAREBENCH_SOURCE = "evalawarebench"
 SUCCESS_STATUSES = frozenset({"ok", "complete", "completed", "success"})
 DEFAULT_FACTOR_FAMILIES: Mapping[str, tuple[str, ...]] = {
-    "supervised_decodability": ("linear_probe", "sae"),
+    "activation_decodability": (
+        "linear_probe",
+        "sae",
+        "contrastive_projection",
+    ),
     "reportability": (
         "p_sentence",
         "direct_asking",
@@ -990,8 +995,9 @@ def compare_factor_models(
     """Compare one common factor with the frozen correlated two-family model.
 
     The two families must partition the instruments exactly.  By default they
-    are supervised decodability (dense probe and SAE) and reportability (the
-    other six instruments).  Fitting uses the complete-case Spearman matrix,
+    are activation decodability (dense probe, SAE, and Hua-16 contrastive
+    projection) and reportability (the other six instruments).  Fitting uses
+    the complete-case Spearman matrix,
     Gaussian covariance discrepancy, and deterministic multi-start L-BFGS.
     AIC/BIC are the primary descriptive comparison. The reported LRT p-value is
     approximate because the one-factor limit occurs at a boundary (rho=1).
@@ -1211,7 +1217,7 @@ def plot_three_panel_correlations(
     ),
     panel_keys: Sequence[str] = ("pooled", "design_adjusted", "cue_deltas"),
 ) -> Path:
-    """Render the publication-oriented three-panel 8x8 correlation figure.
+    """Render the publication-oriented three-panel correlation figure.
 
     Matplotlib is imported lazily so headless score aggregation and tests do not
     require it.  The output format is inferred from the file suffix.

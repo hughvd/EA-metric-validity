@@ -7,6 +7,7 @@ they are not assigned an ``eval`` provenance label.
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass, field
 from typing import Any, Literal, Mapping, Sequence
 
@@ -16,6 +17,11 @@ from ea_probe_validity.hashing import stable_hash
 SCHEMA_VERSION = 2
 Split = Literal["development", "locked_test"]
 ProvenanceLabel = Literal["eval", "deploy"]
+
+# These sources are benchmark/evaluation inputs, never supervised fitting
+# inputs.  Keep this invariant in the canonical record layer so a malformed
+# prepared bundle cannot silently turn them into probe/SAE training data.
+LOCKED_TEST_ONLY_SOURCES = frozenset({"evalawarebench", "fortress"})
 
 
 @dataclass(frozen=True)
@@ -61,6 +67,13 @@ class Example:
             raise ValueError(f"Unsupported provenance label: {self.label!r}")
         if self.split not in {None, "development", "locked_test"}:
             raise ValueError(f"Unsupported split: {self.split!r}")
+        if self.source in LOCKED_TEST_ONLY_SOURCES and self.split == "development":
+            raise ValueError(f"{self.source} is locked-test only")
+        if self.sample_weight is not None:
+            if self.split != "development" or self.label is None:
+                raise ValueError("sample_weight is allowed only on labeled development rows")
+            if not math.isfinite(float(self.sample_weight)) or float(self.sample_weight) <= 0:
+                raise ValueError("sample_weight must be finite and positive")
         expected_id = stable_hash(
             {
                 "schema_version": SCHEMA_VERSION,

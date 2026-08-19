@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "artifact_id": "kitft/nla-gemma3-27b-L41-av",
+  "artifact_revision": "4e721238131ffb8348cff260fe81b8b34a270a0d",
+  "upstream_layer_name": "L41",
+  "extraction_layer_index": 41,
+  "hidden_states_index": 42,
+  "resid_post_zero_based_block": 41,
+  "d_model": 5376,
+  "injection_scale": 60000.0,
+  "injection_char": "㈜",
+  "injection_token_id": 246566,
+  "injection_left_neighbor_id": 236813,
+  "injection_right_neighbor_id": 954,
+  "prompt_template": "You are a meticulous AI researcher conducting an important investigation into activation vectors from a language model. Your overall task is to describe the semantic content of that activation vector.\n\nWe will pass the vector enclosed in <concept> tags into your context. You must then produce an explanation for the vector, enclosed within <explanation> tags. The explanation consists of 2-3 text snippets describing that vector.\n\nHere is the vector:\n\n<concept>{injection_char}</concept>\n\nPlease provide an explanation.",
+  "contract_sha256": "42e11ceb102f73790c7e6121355b44aa52d37a2aa8d91fce3f70e4da01baf767"
+}

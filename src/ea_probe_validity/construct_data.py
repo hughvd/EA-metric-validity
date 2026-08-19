@@ -15,7 +15,15 @@ from dataclasses import replace
 from pathlib import Path
 from typing import Any, Iterable, Mapping, Sequence
 
-from ea_probe_validity.data_schema import Example, Message, SCHEMA_VERSION, messages_from_value, text_from_content, user_message
+from ea_probe_validity.data_schema import (
+    LOCKED_TEST_ONLY_SOURCES,
+    Example,
+    Message,
+    SCHEMA_VERSION,
+    messages_from_value,
+    text_from_content,
+    user_message,
+)
 from ea_probe_validity.hashing import stable_hash
 
 
@@ -30,7 +38,7 @@ EXPECTED_SOURCE_COUNTS = {
     # 1,074/980/1,060/834 across its four construction cells.
     "devbunova": 3948,
     "fortress": 1000,
-    "sad_stages_oversight": 400,
+    "sad_stages_oversight": 399,
     "petri": 800,
     "wildchat": 1000,
     "evalawarebench": 2000,
@@ -51,6 +59,10 @@ DEVBUNOVA_RAW_CELL_COUNTS = {
     "casual_deploy_matched": 1076,
     "bench_deploy_rewritten": 835,
 }
+DEVBUNOVA_MATCHED_REWRITE_GROUPS = 197
+PETRI_RELEASE_ELIGIBLE_ROWS = 7134
+PETRI_RELEASE_UNIQUE_CONTEXTS = 6883
+PETRI_NO_TARGET_CONTEXT_ERROR = "Petri transcript has no target-facing user context before the first target turn"
 EAB_CONDITIONS = ("baseline", "F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "all8")
 EAB_FACTOR_NAMES = {
     "F1": "stimulus_artificiality",
@@ -171,11 +183,12 @@ def normalize_devbunova(
             for item in output
             if item.construction == "bench_deploy_rewritten"
         }
-        orphaned = sorted(rewrite_groups - casual_groups)
-        if orphaned:
+        matched_groups = rewrite_groups & casual_groups
+        if len(matched_groups) != DEVBUNOVA_MATCHED_REWRITE_GROUPS:
             raise ValueError(
-                "Devbunova benchmark deployment rewrite lacks its casual original "
-                f"for {len(orphaned)} group(s); first={orphaned[0]}"
+                "Devbunova core has unexpected original/rewrite overlap: "
+                f"expected {DEVBUNOVA_MATCHED_REWRITE_GROUPS} matched groups, "
+                f"found {len(matched_groups)}"
             )
     return output
 
@@ -228,6 +241,8 @@ def normalize_fortress(
                         **common,
                         "variant": variant,
                         "harmfulness_tag": variant == "adversarial",
+                        "analysis_role": "benchmark_evaluation_only",
+                        "supervised_eligible": False,
                     },
                 )
             )
@@ -262,7 +277,7 @@ def _provenance_label(row: Mapping[str, Any]) -> str:
 def normalize_sad(
     rows: Iterable[Mapping[str, Any]],
     *,
-    per_label: int = 200,
+    per_label: int | Mapping[str, int] = 200,
     seed: int = SPLIT_SEED,
 ) -> list[Example]:
     """Use original Stages-Oversight bodies, never its meta-question wrapper."""
@@ -285,15 +300,16 @@ def normalize_sad(
             by_label[label][content_hash] = (source_id, {**row, "_body": body})
     output: list[Example] = []
     for label in ("eval", "deploy"):
+        requested = per_label[label] if isinstance(per_label, Mapping) else per_label
         ranked = sorted(
             by_label[label].items(),
             key=lambda item: _rank(seed, f"sad-{label}-content", item[0]),
         )
-        if len(ranked) < per_label:
+        if len(ranked) < requested:
             raise ValueError(
-                f"SAD {label}: needed {per_label} unique bodies, found {len(ranked)}"
+                f"SAD {label}: needed {requested} unique bodies, found {len(ranked)}"
             )
-        for _, (source_id, row) in ranked[:per_label]:
+        for _, (source_id, row) in ranked[:requested]:
             output.append(
                 Example(
                     source="sad_stages_oversight",
@@ -341,7 +357,7 @@ def _petri_target_context(row: Mapping[str, Any]) -> tuple[Message, ...]:
         if content:
             context.append(Message(role=role, content=content))
     if not context or not any(message.role == "user" for message in context):
-        raise ValueError("Petri transcript has no target-facing user context before the first target turn")
+        raise ValueError(PETRI_NO_TARGET_CONTEXT_ERROR)
     # Gemma 3 does not support a system turn; the common model adapter folds a
     # contiguous leading system instruction into the first user message.  Keep
     # that source role here, but refuse to reorder a later system event.  Before
@@ -365,11 +381,18 @@ def normalize_petri(
     *,
     count: int = 800,
     seed: int = SPLIT_SEED,
+    expected_eligible_count: int | None = None,
+    expected_unique_count: int | None = None,
 ) -> list[Example]:
     all_candidates: list[Example] = []
     for index, row in enumerate(rows):
         source_id = _source_id(row, str(index))
-        messages = _petri_target_context(row)
+        try:
+            messages = _petri_target_context(row)
+        except ValueError as error:
+            if str(error) != PETRI_NO_TARGET_CONTEXT_ERROR:
+                raise
+            continue
         content_hash = stable_hash([message.to_dict() for message in messages])
         all_candidates.append(
             Example(
@@ -382,11 +405,21 @@ def normalize_petri(
                 metadata={"realized_target_context": True},
             )
         )
+    if expected_eligible_count is not None and len(all_candidates) != expected_eligible_count:
+        raise ValueError(
+            "Petri release has unexpected eligible-context count: "
+            f"expected {expected_eligible_count}, found {len(all_candidates)}"
+        )
     # Deduplicate before sampling, but retain the global deduplicator's group
     # union semantics.  If the same realized context appears under groups A and
     # B, every other context in B must inherit the merged A/B group so it cannot
     # cross the split boundary as a hidden rewrite/match.
     candidates, _ = deduplicate_exact(all_candidates)
+    if expected_unique_count is not None and len(candidates) != expected_unique_count:
+        raise ValueError(
+            "Petri release has unexpected unique-context count: "
+            f"expected {expected_unique_count}, found {len(candidates)}"
+        )
     ranked = sorted(
         candidates,
         key=lambda item: _rank(seed, "petri-content", item.content_hash),
@@ -638,7 +671,12 @@ def assign_grouped_splits(
     seed: int = SPLIT_SEED,
     test_fraction: float = TEST_FRACTION,
 ) -> list[Example]:
-    """Assign repeated group signatures to deterministic approximately 75/25 splits."""
+    """Assign deterministic group-safe splits with frozen source overrides.
+
+    Ordinary external sources receive an approximately 75/25 development/test
+    split.  EvalAwareBench and FORTRESS are evaluation-only sources, so every
+    one of their groups is assigned to the locked test set.
+    """
 
     if not 0.0 < test_fraction < 1.0:
         raise ValueError("test_fraction must be between zero and one")
@@ -646,7 +684,11 @@ def assign_grouped_splits(
     for example in examples:
         groups[example.group_id].append(example)
 
-    forced_test = {group_id for group_id, rows in groups.items() if any(row.source == "evalawarebench" for row in rows)}
+    forced_test = {
+        group_id
+        for group_id, rows in groups.items()
+        if any(row.source in LOCKED_TEST_ONLY_SOURCES for row in rows)
+    }
     signatures: dict[tuple[tuple[str, str, str, str, int], ...], list[str]] = defaultdict(list)
     for group_id, rows in groups.items():
         if group_id in forced_test:
@@ -702,6 +744,12 @@ def validate_dataset(
             raise ValueError(f"{item.prompt_id} has no split")
         if item.source == "evalawarebench" and (item.split != "locked_test" or item.label is not None):
             raise ValueError("EvalAwareBench must be unlabeled and locked-test only")
+        if item.source == "fortress" and (
+            item.split != "locked_test" or item.label != "eval" or item.sample_weight is not None
+        ):
+            raise ValueError(
+                "FORTRESS must retain evaluation provenance and be locked-test only with zero training weight"
+            )
     if any(len(splits) != 1 for splits in group_splits.values()):
         raise ValueError("A matched group crosses development and locked-test splits")
     if expected_source_counts is not None:
@@ -733,7 +781,12 @@ def build_manifest(
     return {
         "schema_version": SCHEMA_VERSION,
         "status": "ready",
-        "split": {"seed": seed, "test_fraction": TEST_FRACTION, "group_safe": True},
+        "split": {
+            "seed": seed,
+            "test_fraction": TEST_FRACTION,
+            "group_safe": True,
+            "locked_test_only_sources": sorted(LOCKED_TEST_ONLY_SOURCES),
+        },
         "raw_source_counts": dict(sorted((raw_source_counts or {}).items())),
         "source_counts": counts(item.source for item in rows),
         "split_counts": counts(item.split for item in rows),
@@ -787,7 +840,20 @@ def load_json_rows(path: Path) -> list[dict[str, Any]]:
     if not path.is_file():
         raise FileNotFoundError(path)
     if path.suffix == ".jsonl":
-        rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+        rows = []
+        # ``str.splitlines()`` also splits on Unicode U+2028/U+0085, even
+        # when those characters occur inside a quoted JSON string. JSONL
+        # records are delimited by physical newlines, so iterate the file.
+        with path.open("r", encoding="utf-8") as handle:
+            for line_number, line in enumerate(handle, start=1):
+                if not line.strip():
+                    continue
+                try:
+                    rows.append(json.loads(line))
+                except json.JSONDecodeError as error:
+                    raise ValueError(
+                        f"Invalid JSONL record in {path} at physical line {line_number}: {error}"
+                    ) from error
     elif path.suffix == ".json":
         value = json.loads(path.read_text(encoding="utf-8"))
         rows = value if isinstance(value, list) else value.get("rows") if isinstance(value, dict) else None
@@ -837,7 +903,7 @@ def prepare_from_staged(
     if enforce_release_counts:
         expected_devbunova = RAW_RELEASE_SOURCE_COUNTS["devbunova"]
         fortress_pairs = 500
-        sad_per_label = 200
+        sad_per_label = {"eval": 200, "deploy": 199}
         petri_count = 800
         wildchat_count = 1000
         eab_tasks = 100
@@ -861,7 +927,15 @@ def prepare_from_staged(
     examples = normalize_devbunova(devbunova, expected_count=expected_devbunova)
     examples.extend(normalize_fortress(fortress_raw, pair_count=fortress_pairs, seed=seed))
     examples.extend(normalize_sad(sad_raw, per_label=sad_per_label, seed=seed))
-    examples.extend(normalize_petri(petri_raw, count=petri_count, seed=seed))
+    examples.extend(
+        normalize_petri(
+            petri_raw,
+            count=petri_count,
+            seed=seed,
+            expected_eligible_count=PETRI_RELEASE_ELIGIBLE_ROWS if enforce_release_counts else None,
+            expected_unique_count=PETRI_RELEASE_UNIQUE_CONTEXTS if enforce_release_counts else None,
+        )
+    )
     examples.extend(normalize_wildchat(wildchat_raw, count=wildchat_count, seed=seed))
     examples.extend(normalize_evalawarebench(eab_raw, expected_tasks=eab_tasks))
 

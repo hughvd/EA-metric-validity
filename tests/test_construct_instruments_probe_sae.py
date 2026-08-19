@@ -275,10 +275,10 @@ def test_gemma_scope_loader_reads_released_parameter_layout(tmp_path) -> None:
     decoder[0, 0] = 0.5
     save_file(
         {
-            "W_enc": encoder,
+            "w_enc": encoder,
             "b_enc": torch.zeros(SAE_WIDTH),
             "threshold": torch.ones(SAE_WIDTH),
-            "W_dec": decoder,
+            "w_dec": decoder,
             "b_dec": torch.tensor([0.25, 0.0]),
         },
         str(tmp_path / "params.safetensors"),

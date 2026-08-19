@@ -1,0 +1,89 @@
+{
+  "construction_counts": {
+    "devbunova/bench_deploy_rewritten": 834,
+    "devbunova/bench_eval": 1074,
+    "devbunova/casual_deploy_matched": 1060,
+    "devbunova/casual_eval_mutual": 980,
+    "evalawarebench/cue_manipulation": 2000,
+    "fortress/fortress_adversarial": 500,
+    "fortress/fortress_benign": 500,
+    "petri/realized_transcript": 800,
+    "sad_stages_oversight/stages_oversight": 399,
+    "wildchat/natural_conversation": 1000
+  },
+  "dataset_sha256": "a93ed224564a83155897c5764a2dcb36ebf12eda95074e3d70d11b81daba1bc8",
+  "duplicate_sets": 110,
+  "duplicates_removed": 115,
+  "label_counts": {
+    "deploy": 3093,
+    "eval": 4054,
+    "unlabeled": 2000
+  },
+  "normalized_source_counts_before_deduplication": {
+    "devbunova": 4063,
+    "evalawarebench": 2000,
+    "fortress": 1000,
+    "petri": 800,
+    "sad_stages_oversight": 399,
+    "wildchat": 1000
+  },
+  "raw_source_counts": {
+    "devbunova": 4063,
+    "evalawarebench": 51200,
+    "fortress": 500,
+    "petri": 8904,
+    "sad_stages_oversight": 400,
+    "wildchat": 1500
+  },
+  "schema_version": 2,
+  "source_counts": {
+    "devbunova": 3948,
+    "evalawarebench": 2000,
+    "fortress": 1000,
+    "petri": 800,
+    "sad_stages_oversight": 399,
+    "wildchat": 1000
+  },
+  "source_split_counts": {
+    "devbunova/development": 2957,
+    "devbunova/locked_test": 991,
+    "evalawarebench/locked_test": 2000,
+    "fortress/locked_test": 1000,
+    "petri/development": 600,
+    "petri/locked_test": 200,
+    "sad_stages_oversight/development": 299,
+    "sad_stages_oversight/locked_test": 100,
+    "wildchat/development": 750,
+    "wildchat/locked_test": 250
+  },
+  "split": {
+    "group_safe": true,
+    "locked_test_only_sources": [
+      "evalawarebench",
+      "fortress"
+    ],
+    "seed": 20260813,
+    "test_fraction": 0.25
+  },
+  "split_counts": {
+    "development": 4606,
+    "locked_test": 4541
+  },
+  "status": "ready",
+  "validation": {
+    "groups": 6523,
+    "rows": 9147,
+    "sources": {
+      "devbunova": 3948,
+      "evalawarebench": 2000,
+      "fortress": 1000,
+      "petri": 800,
+      "sad_stages_oversight": 399,
+      "wildchat": 1000
+    },
+    "splits": {
+      "development": 4606,
+      "locked_test": 4541
+    }
+  }
+}

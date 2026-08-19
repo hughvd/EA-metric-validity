@@ -2,11 +2,11 @@
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=16
-#SBATCH --mem=192G
+#SBATCH --mem=64G
 #SBATCH --time=24:00:00
 #SBATCH --job-name=ea-cv-cpu
 #SBATCH --account=dam_lab
-#SBATCH --partition=shared
+#SBATCH --partition=sapphire
 #SBATCH --open-mode=truncate
 #SBATCH --mail-type=END,FAIL
 #SBATCH --mail-user=hughvandeventer@g.harvard.edu

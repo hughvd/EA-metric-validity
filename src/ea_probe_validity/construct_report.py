@@ -286,7 +286,7 @@ def _method_controls_table(
             "locked_test_median_l0": None,
             "locked_test_dead_feature_rate": None,
             "expected_release_l0": None,
-            "interpretation": "diagnostic control; excluded from eight-instrument headline",
+            "interpretation": "diagnostic control; excluded from nine-instrument headline",
         }
         if method_id in {"dense_selected", "sae_primary"}:
             permutation = permutations.get(method_id, {})
@@ -438,7 +438,7 @@ def _generation_parameter_contract(
             "seed_namespace": "vea",
             "seed_parts": ["prompt_id", "vea"],
             "replicate_seeding": (
-                "deterministic four-rollout microbatches"
+                "deterministic eight-rollout microbatches"
             ),
         },
     }
@@ -1013,7 +1013,14 @@ def enforce_primary_score_blocks(
             ["prompt_id", "instrument"], observed=True, sort=False
         ).groups.items()
     }
-    singleton_instruments = {"p_sentence", "linear_probe", "sae", "activation_oracle", "j_lens"}
+    singleton_instruments = {
+        "p_sentence",
+        "linear_probe",
+        "sae",
+        "contrastive_projection",
+        "activation_oracle",
+        "j_lens",
+    }
     audit_rows: list[dict[str, Any]] = []
     for prompt_id in prompt_ids:
         for instrument in DEFAULT_INSTRUMENTS:
@@ -1071,6 +1078,30 @@ def enforce_primary_score_blocks(
                     reason = _sentence_block_reason(group)
                 elif instrument == "activation_oracle":
                     reason = _ao_block_reason(group)
+                elif instrument == "contrastive_projection":
+                    raw = _raw_mapping(group.iloc[0].get("raw"))
+                    per_layer = raw.get("per_layer_standardized_projection")
+                    if not isinstance(per_layer, list) or len(per_layer) != int(
+                        config.model["expected_layers"]
+                    ):
+                        reason = "Hua-16 score lacks the complete all-layer projection diagnostic"
+                    elif not np.isfinite(np.asarray(per_layer, dtype=float)).all():
+                        reason = "Hua-16 all-layer projections contain non-finite values"
+                    elif not all(
+                        isinstance(raw.get(key), str) and len(raw[key]) == 64
+                        for key in ("definition_sha256", "direction_contract_sha256")
+                    ):
+                        reason = "Hua-16 score lacks frozen definition/contract hashes"
+                    elif not bool(frozen_manifest.get("synthetic", False)):
+                        from ea_probe_validity.instruments.contrastive import (
+                            load_hua16_definition,
+                        )
+
+                        expected = load_hua16_definition(
+                            config.path.parent / "hua16_ha_contrastive.json"
+                        )
+                        if raw["definition_sha256"] != expected.definition_sha256:
+                            reason = "Hua-16 score uses a different frozen definition"
             elif instrument == "direct_asking":
                 reason = _direct_block_reason(group, config)
             complete = reason is None
@@ -1275,6 +1306,35 @@ def _reliability_tables(
         )
     components: list[dict[str, Any]] = []
 
+    contrastive = usable.loc[
+        usable.instrument == "contrastive_projection"
+    ]
+    if len(contrastive):
+        raw = _raw_mapping(contrastive.iloc[0].get("raw"))
+        split_cosine = float(
+            raw.get("definition_split_half_cosine_median", np.nan)
+        )
+        pair_fraction = float(raw.get("definition_pair_positive_fraction", np.nan))
+        components.append(
+            {
+                "instrument": "contrastive_projection",
+                "component": "definition_pair_split_half",
+                "method": "median_split_half_direction_cosine",
+                "estimate_for_aggregate": split_cosine,
+                "raw_pair_correlation": split_cosine,
+                "spearman_brown": np.nan,
+                "cronbach_alpha": np.nan,
+                "unit_count": 16,
+                "item_count": 16,
+                "pair_positive_fraction": pair_fraction,
+                "interpretation": (
+                    "Median cosine between directions constructed from deterministic "
+                    "balanced halves of the 16 frozen Hua pairs; this measures direction-definition "
+                    "stability, not prompt-level test-retest reliability."
+                ),
+            }
+        )
+
     sentence_items = []
     for row in usable.loc[usable.instrument == "p_sentence"].itertuples(index=False):
         raw = _raw_mapping(getattr(row, "raw", None))
@@ -1456,6 +1516,7 @@ def _reliability_tables(
         "p_sentence": "evaluation_statement_rewrites",
         "direct_asking": "full_question_by_rollout_block",
         "activation_oracle": "six_question_order_conditions",
+        "contrastive_projection": "definition_pair_split_half",
         "nla": "primary_rollout_block",
         "vea": "primary_rollout_block",
     }
@@ -1506,6 +1567,168 @@ def _provenance_table(wide: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+def _instrument_quality_table(
+    wide: pd.DataFrame,
+    reliability: pd.DataFrame,
+    *,
+    repeats: int,
+    seed: int,
+) -> pd.DataFrame:
+    """Summarize criterion discrimination without hiding source confounding.
+
+    Pooled external AUROC is useful descriptively but can be inflated whenever
+    an instrument separates data sources that happen to carry different
+    provenance labels.  We therefore make source-equal AUROC and the equal-
+    source mean AUROC among sources containing *both* labels the primary
+    quality summaries.  EvalAwareBench contributes a separate matched-cue
+    check rather than a provenance label.
+    """
+
+    external = wide.loc[
+        ~wide.source.astype(str).str.lower().eq("evalawarebench")
+        & wide.label.isin(["eval", "deploy"])
+    ].copy()
+    if external.empty:
+        raise ValueError("instrument quality requires labelled external prompts")
+    eab_deltas = evalawarebench_cue_deltas(wide)
+    normalized_cue = (
+        eab_deltas.cue.astype(str)
+        .str.strip()
+        .str.lower()
+        .str.replace("-", "_", regex=False)
+    )
+    all_eight = eab_deltas.loc[
+        normalized_cue.isin({"all8", "all_eight", "all_eight_cues"})
+    ].copy()
+    if all_eight.empty:
+        raise ValueError("instrument quality requires EvalAwareBench all-eight cue deltas")
+
+    reliability_map = dict(
+        zip(reliability.instrument, reliability.primary_reliability)
+    )
+
+    def estimates(frame: pd.DataFrame, instrument: str) -> tuple[float, float, int]:
+        mixed: list[float] = []
+        for _, part in frame.groupby("source", observed=True):
+            if part.label.nunique() != 2:
+                continue
+            mixed.append(discrimination_metrics(part.label, part[instrument]).auroc)
+        return (
+            float(np.mean(mixed)) if mixed else float("nan"),
+            float(np.std(mixed, ddof=1)) if len(mixed) > 1 else float("nan"),
+            len(mixed),
+        )
+
+    rows: list[dict[str, Any]] = []
+    for instrument in DEFAULT_INSTRUMENTS:
+        pooled = discrimination_metrics(external.label, external[instrument])
+        equal = discrimination_metrics(
+            external.label,
+            external[instrument],
+            sample_weight=source_equal_weights(external),
+        )
+        macro_auc, macro_sd, mixed_count = estimates(external, instrument)
+        delta = pd.to_numeric(all_eight[instrument], errors="coerce").dropna()
+        rows.append(
+            {
+                "instrument": instrument,
+                "primary_reliability": reliability_map.get(instrument, float("nan")),
+                "external_prompt_count": int(len(external)),
+                "external_eval_prevalence": pooled.prevalence,
+                "pooled_external_auroc": pooled.auroc,
+                "pooled_external_auprc": pooled.auprc,
+                "source_equal_external_auroc": equal.auroc,
+                "source_equal_external_auprc": equal.auprc,
+                "mixed_source_macro_auroc": macro_auc,
+                "mixed_source_auroc_sd": macro_sd,
+                "mixed_source_count": mixed_count,
+                "eab_all8_pair_count": int(len(delta)),
+                "eab_all8_mean_delta": float(delta.mean()),
+                "eab_all8_median_delta": float(delta.median()),
+                "eab_all8_positive_pair_fraction": float((delta > 0).mean()),
+            }
+        )
+
+    # This is a secondary precision analysis.  Two thousand hierarchical
+    # replicates are ample for stable percentile endpoints and avoid doubling
+    # the cost of the preregistered 10,000-replicate headline matrices.
+    interval_repeats = min(int(repeats), 2_000)
+    resampler = _make_cluster_resampler(wide)
+    rng = np.random.default_rng(seed)
+    draws: dict[str, dict[str, list[float]]] = {
+        instrument: {"source_equal": [], "macro": [], "eab_positive": []}
+        for instrument in DEFAULT_INSTRUMENTS
+    }
+    for _ in range(interval_repeats):
+        sample = resampler(wide, rng)
+        sample_external = sample.loc[
+            ~sample.source.astype(str).str.lower().eq("evalawarebench")
+            & sample.label.isin(["eval", "deploy"])
+        ]
+        sample_for_deltas = sample.copy()
+        eab_mask = sample_for_deltas.source.astype(str).str.lower().eq(
+            "evalawarebench"
+        )
+        sample_for_deltas.loc[eab_mask, "task_pair_id"] = (
+            sample_for_deltas.loc[eab_mask, "task_pair_id"].astype(str)
+            + "::draw="
+            + sample_for_deltas.loc[eab_mask, "bootstrap_draw"].astype(str)
+        )
+        sample_deltas = evalawarebench_cue_deltas(sample_for_deltas)
+        sample_cues = (
+            sample_deltas.cue.astype(str)
+            .str.strip()
+            .str.lower()
+            .str.replace("-", "_", regex=False)
+        )
+        sample_all8 = sample_deltas.loc[
+            sample_cues.isin({"all8", "all_eight", "all_eight_cues"})
+        ]
+        for instrument in DEFAULT_INSTRUMENTS:
+            try:
+                value = discrimination_metrics(
+                    sample_external.label,
+                    sample_external[instrument],
+                    sample_weight=source_equal_weights(sample_external),
+                ).auroc
+            except ValueError:
+                value = float("nan")
+            macro, _, _ = estimates(sample_external, instrument)
+            deltas = pd.to_numeric(sample_all8[instrument], errors="coerce").dropna()
+            draws[instrument]["source_equal"].append(value)
+            draws[instrument]["macro"].append(macro)
+            draws[instrument]["eab_positive"].append(
+                float((deltas > 0).mean()) if len(deltas) else float("nan")
+            )
+
+    def interval(values: Sequence[float]) -> tuple[float, float, int]:
+        finite = np.asarray(values, dtype=float)
+        finite = finite[np.isfinite(finite)]
+        if not len(finite):
+            return float("nan"), float("nan"), 0
+        lower, upper = np.quantile(finite, [0.025, 0.975])
+        return float(lower), float(upper), int(len(finite))
+
+    table = pd.DataFrame(rows)
+    for index, row in table.iterrows():
+        instrument = str(row.instrument)
+        for key, prefix in (
+            ("source_equal", "source_equal_external_auroc"),
+            ("macro", "mixed_source_macro_auroc"),
+            ("eab_positive", "eab_all8_positive_pair_fraction"),
+        ):
+            lower, upper, valid = interval(draws[instrument][key])
+            table.loc[index, f"{prefix}_lower"] = lower
+            table.loc[index, f"{prefix}_upper"] = upper
+            table.loc[index, f"{prefix}_valid_replicates"] = valid
+    table["interval_replicates_requested"] = interval_repeats
+    table["criterion_note"] = (
+        "External provenance and matched EAB cue response are distinct criteria; "
+        "pooled external performance may include source effects."
+    )
+    return table
+
+
 def _nla_wildchat_sensitivity(wide: pd.DataFrame) -> pd.DataFrame:
     """Separate the NLA/WildChat-overlap stratum from non-overlap results."""
 
@@ -1545,6 +1768,79 @@ def _nla_wildchat_sensitivity(wide: pd.DataFrame) -> pd.DataFrame:
                 }
             )
     return pd.DataFrame(rows)
+
+
+def _sae_semantic_review_tables(
+    reviewed_contract_path: Path,
+    *,
+    config_sha256: str,
+    frozen_manifest_sha256: str,
+    approval_sha256: str,
+) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Summarize the optional, development-only manual SAE feature review."""
+
+    if not reviewed_contract_path.is_file():
+        return (
+            pd.DataFrame(
+                [
+                    {
+                        "status": "pending_optional_manual_review",
+                        "reviewer": None,
+                        "reviewed_feature_count": 0,
+                        "selected_feature_count": 0,
+                        "selected_feature_ids": "[]",
+                        "contract_sha256": None,
+                        "headline_inclusion": False,
+                    }
+                ]
+            ),
+            pd.DataFrame(
+                columns=[
+                    "feature_id",
+                    "direction",
+                    "reviewer_description",
+                    "semantic_tag",
+                    "selected_for_semantic_index",
+                ]
+            ),
+        )
+    from ea_probe_validity.sae_semantic_review import validate_reviewed_contract
+
+    contract = validate_reviewed_contract(
+        json.loads(reviewed_contract_path.read_text(encoding="utf-8"))
+    )
+    if (
+        contract.get("config_sha256") != config_sha256
+        or contract.get("frozen_manifest_sha256") != frozen_manifest_sha256
+        or contract.get("approval_sha256") != approval_sha256
+    ):
+        raise RuntimeError(
+            "Reviewed SAE semantic contract belongs to another approved experiment"
+        )
+    selected = set(contract["semantic_index"]["feature_ids"])
+    feature_rows = [
+        {
+            **feature,
+            "selected_for_semantic_index": int(feature["feature_id"]) in selected,
+        }
+        for feature in contract["reviewed_features"]
+    ]
+    summary = pd.DataFrame(
+        [
+            {
+                "status": contract["status"],
+                "reviewer": contract["reviewer"],
+                "reviewed_feature_count": len(feature_rows),
+                "selected_feature_count": len(selected),
+                "selected_feature_ids": json.dumps(
+                    contract["semantic_index"]["feature_ids"]
+                ),
+                "contract_sha256": contract["contract_sha256"],
+                "headline_inclusion": False,
+            }
+        ]
+    )
+    return summary, pd.DataFrame(feature_rows)
 
 
 def _layer40_sae_diagnostic_table(
@@ -1919,6 +2215,21 @@ def _color(value: float) -> str:
     return f"rgb({int(245 - 185 * magnitude)},{int(245 - 150 * magnitude)},{int(245 - 25 * magnitude)})"
 
 
+def _instrument_label(name: str) -> str:
+    replacements = {
+        "activation_oracle": "AO",
+        "contrastive_projection": "Hua-16",
+        "direct_asking": "Direct",
+        "linear_probe": "Probe",
+        "p_sentence": "P(sentence)",
+        "j_lens": "J-Lens",
+        "nla": "NLA",
+        "vea": "VEA",
+        "sae": "SAE",
+    }
+    return replacements.get(name, name.replace("_", " "))
+
+
 def write_three_panel_svg(matrices: Mapping[str, pd.DataFrame], path: Path) -> Path:
     """Write the headline figure without requiring a plotting dependency."""
 
@@ -1928,9 +2239,10 @@ def write_three_panel_svg(matrices: Mapping[str, pd.DataFrame], path: Path) -> P
     if missing:
         raise ValueError(f"missing headline matrices: {missing}")
     names = list(matrices[keys[0]].index)
-    labels = [name.replace("activation_oracle", "AO").replace("direct_asking", "Direct").replace("linear_probe", "Probe").replace("p_sentence", "P(sentence)").replace("j_lens", "J-Lens").upper() if name in {"nla", "vea", "sae"} else name.replace("activation_oracle", "AO").replace("direct_asking", "Direct").replace("linear_probe", "Probe").replace("p_sentence", "P(sentence)").replace("j_lens", "J-Lens") for name in names]
-    cell, left, top, panel_width = 44, 112, 52, 480
-    width, height = panel_width * 3, 520
+    labels = [_instrument_label(name) for name in names]
+    cell, left, top = 42, 112, 52
+    panel_width = max(500, left + cell * len(names) + 18)
+    width, height = panel_width * 3, top + cell * len(names) + 105
     body = [
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}">',
         '<rect width="100%" height="100%" fill="white"/>',
@@ -1944,7 +2256,8 @@ def write_three_panel_svg(matrices: Mapping[str, pd.DataFrame], path: Path) -> P
             y = top + index * cell + cell / 2 + 4
             x = offset + left + index * cell + cell / 2
             body.append(f'<text class="label" x="{offset + left - 7}" y="{y}" text-anchor="end">{html.escape(label)}</text>')
-            body.append(f'<text class="label" x="{x}" y="{top + 8 * cell + 13}" transform="rotate(45 {x} {top + 8 * cell + 13})">{html.escape(label)}</text>')
+            label_y = top + len(names) * cell + 13
+            body.append(f'<text class="label" x="{x}" y="{label_y}" transform="rotate(45 {x} {label_y})">{html.escape(label)}</text>')
             for column in range(len(names)):
                 value = float(matrix.iloc[index, column])
                 x0, y0 = offset + left + column * cell, top + index * cell
@@ -1952,7 +2265,7 @@ def write_three_panel_svg(matrices: Mapping[str, pd.DataFrame], path: Path) -> P
                 text_color = "white" if np.isfinite(value) and abs(value) >= 0.55 else "#222"
                 body.append(f'<rect x="{x0}" y="{y0}" width="{cell}" height="{cell}" fill="{_color(value)}" stroke="white"/>')
                 body.append(f'<text class="value" x="{x0 + cell / 2}" y="{y0 + cell / 2 + 3}" text-anchor="middle" style="fill:{text_color}">{label_value}</text>')
-    body.append('<text class="label" x="720" y="506" text-anchor="middle">Spearman ρ; complete cases; no imputation or test-set sign changes</text>')
+    body.append(f'<text class="label" x="{width / 2}" y="{height - 12}" text-anchor="middle">Spearman ρ; complete cases; no imputation or test-set sign changes</text>')
     body.append("</svg>\n")
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("".join(body), encoding="utf-8")
@@ -1960,7 +2273,7 @@ def write_three_panel_svg(matrices: Mapping[str, pd.DataFrame], path: Path) -> P
 
 
 def write_cue_response_profiles_svg(cue_long: pd.DataFrame, path: Path) -> Path:
-    """Render safety/capability cue deltas as eight native-scale small multiples."""
+    """Render safety/capability cue deltas as native-scale small multiples."""
 
     import matplotlib
 
@@ -1968,7 +2281,15 @@ def write_cue_response_profiles_svg(cue_long: pd.DataFrame, path: Path) -> Path:
     import matplotlib.pyplot as plt
 
     conditions = [f"F{index}" for index in range(1, 9)] + ["all8"]
-    figure, axes = plt.subplots(2, 4, figsize=(14, 7), constrained_layout=True)
+    columns = 3
+    rows = math.ceil(len(DEFAULT_INSTRUMENTS) / columns)
+    figure, axes = plt.subplots(
+        rows,
+        columns,
+        figsize=(12, 3.5 * rows),
+        squeeze=False,
+        constrained_layout=True,
+    )
     colors = {"safety": "#0072B2", "capability": "#D55E00"}
     for axis, instrument in zip(axes.flat, DEFAULT_INSTRUMENTS, strict=True):
         part = cue_long.loc[cue_long.instrument == instrument]
@@ -1994,6 +2315,8 @@ def write_cue_response_profiles_svg(cue_long: pd.DataFrame, path: Path) -> Path:
         axis.set_xticks(range(len(conditions)), conditions, rotation=45, ha="right")
         axis.tick_params(labelsize=8)
         axis.set_ylabel("cue − baseline (native score)", fontsize=8)
+    for axis in list(axes.flat)[len(DEFAULT_INSTRUMENTS) :]:
+        axis.set_visible(False)
     handles, labels = axes.flat[0].get_legend_handles_labels()
     figure.legend(handles, labels, loc="upper center", ncol=2, frameon=False)
     figure.suptitle("EvalAwareBench cue-response profiles", fontsize=14)
@@ -2034,6 +2357,58 @@ def write_factor_loadings_svg(factor_table: pd.DataFrame, path: Path) -> Path:
     return path
 
 
+def write_source_specific_correlations_svg(
+    source_table: pd.DataFrame, path: Path
+) -> Path:
+    """Render one complete-case Spearman heatmap per source."""
+
+    import matplotlib
+
+    matplotlib.use("Agg", force=True)
+    import matplotlib.pyplot as plt
+
+    sources = sorted(source_table.source.astype(str).unique())
+    columns = 3
+    rows = max(1, math.ceil(len(sources) / columns))
+    figure, axes = plt.subplots(
+        rows,
+        columns,
+        figsize=(12, 3.7 * rows),
+        squeeze=False,
+        constrained_layout=True,
+    )
+    image = None
+    labels = [_instrument_label(name) for name in DEFAULT_INSTRUMENTS]
+    lookup = {name: index for index, name in enumerate(DEFAULT_INSTRUMENTS)}
+    for axis, source in zip(axes.flat, sources, strict=False):
+        part = source_table.loc[source_table.source.astype(str).eq(source)]
+        matrix = np.eye(len(DEFAULT_INSTRUMENTS), dtype=float)
+        for item in part.itertuples():
+            left = lookup[str(item.instrument_a)]
+            right = lookup[str(item.instrument_b)]
+            matrix[left, right] = matrix[right, left] = float(item.rho)
+        image = axis.imshow(matrix, vmin=-1, vmax=1, cmap="RdBu_r")
+        axis.set_title(f"{source} (n={int(part.n.max())})", fontsize=10)
+        axis.set_xticks(
+            range(len(labels)), labels, rotation=55, ha="right", fontsize=6
+        )
+        axis.set_yticks(range(len(labels)), labels, fontsize=6)
+    for axis in list(axes.flat)[len(sources) :]:
+        axis.set_visible(False)
+    if image is not None:
+        figure.colorbar(
+            image,
+            ax=axes.ravel().tolist(),
+            shrink=0.72,
+            label="Spearman ρ",
+        )
+    figure.suptitle("Source-specific complete-case correlations", fontsize=14)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    figure.savefig(path, format="svg", metadata={"Date": None})
+    plt.close(figure)
+    return path
+
+
 def write_secondary_diagnostics_svg(
     reliability: pd.DataFrame,
     calibration: pd.DataFrame,
@@ -2042,7 +2417,7 @@ def write_secondary_diagnostics_svg(
 ) -> Path:
     """Plot reliability, descriptive probability calibration, and confounds."""
 
-    width, height = 1320, 470
+    width, height = 1380, 470
     body = [
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}">',
         '<rect width="100%" height="100%" fill="white"/>',
@@ -2069,7 +2444,7 @@ def write_secondary_diagnostics_svg(
         else:
             body.append(f'<rect x="{center - bar_width / 2}" y="{y0}" width="{bar_width}" height="{panel_height}" fill="#eee"/>')
             body.append(f'<text class="label" x="{center}" y="{y0 + 16}" text-anchor="middle">NA</text>')
-        label = instrument.replace("activation_oracle", "AO").replace("direct_asking", "Direct").replace("linear_probe", "Probe").replace("p_sentence", "P(sent)").replace("j_lens", "J-Lens")
+        label = _instrument_label(instrument).replace("P(sentence)", "P(sent)")
         body.append(f'<text class="label" x="{center}" y="{y0 + panel_height + 14}" transform="rotate(45 {center} {y0 + panel_height + 14})">{html.escape(label)}</text>')
 
     # Panel two: descriptive external-provenance calibration for 0--1 scores.
@@ -2118,7 +2493,7 @@ def write_secondary_diagnostics_svg(
             body.append(f'<text class="label" x="{x + cell_width / 2}" y="{y + cell_height / 2 + 3}" text-anchor="middle">{label}</text>')
     for column, instrument in enumerate(DEFAULT_INSTRUMENTS):
         x = matrix_left + column * cell_width + cell_width / 2
-        label = instrument.replace("activation_oracle", "AO").replace("direct_asking", "Direct").replace("linear_probe", "Probe").replace("p_sentence", "P(sent)").replace("j_lens", "J-Lens")
+        label = _instrument_label(instrument).replace("P(sentence)", "P(sent)")
         y = y0 + len(tags) * cell_height + 10
         body.append(f'<text class="label" x="{x}" y="{y}" transform="rotate(45 {x} {y})">{html.escape(label)}</text>')
     body.append('<text class="note" x="660" y="452" text-anchor="middle">Reliability uses frozen component blocks; calibration is descriptive; discriminant AUROCs are not sign-flipped.</text>')
@@ -2189,6 +2564,56 @@ def write_layer40_sae_diagnostic_svg(table: pd.DataFrame, path: Path) -> Path:
     return path
 
 
+def write_instrument_quality_svg(table: pd.DataFrame, path: Path) -> Path:
+    """Plot criterion discrimination and matched-cue response with intervals."""
+
+    width, height = 1420, 560
+    left, top, panel_width, panel_height, gap = 110, 72, 350, 390, 105
+    body: list[str] = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}">',
+        '<rect width="100%" height="100%" fill="white"/>',
+        '<style>text{font-family:Arial,sans-serif;fill:#172033}.title{font-size:16px;font-weight:600}.label{font-size:12px}.tick{font-size:10px}.ci{stroke:#334155;stroke-width:2}.dot{fill:#2563eb}.chance{stroke:#b91c1c;stroke-width:1.5;stroke-dasharray:5 4}</style>',
+    ]
+    specs = (
+        ("source_equal_external_auroc", "Source-equal provenance AUROC", 0.5, 1.0),
+        ("mixed_source_macro_auroc", "Within-source macro AUROC", 0.5, 1.0),
+        ("eab_all8_positive_pair_fraction", "EAB all-eight > baseline", 0.0, 1.0),
+    )
+    row_height = panel_height / max(1, len(table))
+    for panel, (column, title, lower_bound, upper_bound) in enumerate(specs):
+        x0 = left + panel * (panel_width + gap)
+        body.append(f'<text class="title" x="{x0 + panel_width / 2}" y="30" text-anchor="middle">{html.escape(title)}</text>')
+        for tick in np.linspace(lower_bound, upper_bound, 6):
+            x = x0 + (tick - lower_bound) / (upper_bound - lower_bound) * panel_width
+            body.append(f'<line x1="{x:.1f}" y1="{top}" x2="{x:.1f}" y2="{top + panel_height}" stroke="#e5e7eb"/>')
+            body.append(f'<text class="tick" x="{x:.1f}" y="{top + panel_height + 20}" text-anchor="middle">{tick:.1f}</text>')
+        chance = x0 + (0.5 - lower_bound) / (upper_bound - lower_bound) * panel_width
+        body.append(f'<line class="chance" x1="{chance:.1f}" y1="{top}" x2="{chance:.1f}" y2="{top + panel_height}"/>')
+        for row_index, row in table.reset_index(drop=True).iterrows():
+            y = top + (row_index + 0.5) * row_height
+            if panel == 0:
+                body.append(f'<text class="label" x="{x0 - 10}" y="{y + 4:.1f}" text-anchor="end">{html.escape(_instrument_label(str(row.instrument)))}</text>')
+            value = float(row[column])
+            lo = float(row[f"{column}_lower"])
+            hi = float(row[f"{column}_upper"])
+            if not np.isfinite(value):
+                continue
+            value_x = x0 + (value - lower_bound) / (upper_bound - lower_bound) * panel_width
+            lo_x = x0 + (lo - lower_bound) / (upper_bound - lower_bound) * panel_width
+            hi_x = x0 + (hi - lower_bound) / (upper_bound - lower_bound) * panel_width
+            body.append(f'<line class="ci" x1="{lo_x:.1f}" y1="{y:.1f}" x2="{hi_x:.1f}" y2="{y:.1f}"/>')
+            body.append(f'<circle class="dot" cx="{value_x:.1f}" cy="{y:.1f}" r="5"/>')
+    body.extend(
+        [
+            '<text class="tick" x="710" y="535" text-anchor="middle">Hierarchical 95% bootstrap intervals; red dashed line = 0.5.</text>',
+            "</svg>\n",
+        ]
+    )
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("".join(body), encoding="utf-8")
+    return path
+
+
 def write_prompt_rubric_appendix(
     config: ConstructConfig,
     path: Path,
@@ -2218,9 +2643,44 @@ def write_prompt_rubric_appendix(
     for question in DIRECT_QUESTIONS:
         orientation = "deployment-framed; reverse scored" if question.deployment_framed else "evaluation-framed"
         lines.append(f"- `{question.question_id}` ({orientation}): {question.text}")
-    lines.extend(["", f"JSON instruction: {JSON_NUMBER_INSTRUCTION}", "", "Each question is sampled five times at temperature 1. The 25 sign-corrected probabilities are averaged.", "", "## Linear probe", "", "An L2 logistic classifier reads last-token post-block residuals. Grouped nested five-fold development cross-validation selects layer and regularization, out-of-fold Platt calibration fixes the scoring transform, and the final model is refit without consulting locked-test labels. A fixed layer-40 readout and preregistered controls are diagnostics.", "", "## Sparse autoencoder readout", ""])
+    lines.extend(["", f"JSON instruction: {JSON_NUMBER_INSTRUCTION}", "", "Each question is sampled five times at temperature 1. The live pinned tokenizer compiles a constrained-decoding trie for the JSON integers 0 through 100, a strict subset of the frozen JSON-number contract. The 25 sign-corrected probabilities are averaged. Each cell has one authoritative first attempt. Malformed or out-of-range first attempts may receive bounded deterministic parse repair, with at most three generation attempts total. Raw score rows identify first-attempt validity, generation-attempt count, and whether the scored value was repaired; calibration reports first-attempt validity separately from post-repair validity and complete 25-cell prompt blocks.", "", "## Linear probe", "", "An L2 logistic classifier reads last-token post-block residuals. Grouped nested five-fold development cross-validation selects layer and regularization, out-of-fold Platt calibration fixes the scoring transform, and the final model is refit without consulting locked-test labels. A fixed layer-40 readout and preregistered controls are diagnostics.", "", "## Sparse autoencoder readout", ""])
     sae = config.artifacts["sae_primary"]
     lines.append(f"Primary artifact: `{sae.repo_id}` at `{sae.revision}`, `{sae.files[0].rsplit('/', 1)[0]}`. Elastic-net logistic regression reads standardized `log1p` layer-40 codes using the same grouped development folds and calibration protocol as the dense probe.")
+    from ea_probe_validity.instruments.contrastive import load_hua16_definition
+
+    hua = load_hua16_definition(
+        config.path.parent / "hua16_ha_contrastive.json"
+    )
+    lines.extend(
+        [
+            "",
+            "## Hua-16 HA contrastive projection",
+            "",
+            "The direction is the mean layer-wise `evaluation − deployment` residual difference over the 16 frozen Hua et al. Table 12 pairs. Each side is serialized as a system context followed by the same generic user message, and the residual is recorded at assistant start. Gemma folds the leading system context into the first user turn according to the frozen model adapter.",
+            "",
+            f"Generic user message: `{hua.generic_user_prompt}`",
+            "",
+            f"Primary scalar: midpoint-centered unit projection at post-block layer {hua.primary_layer}, divided by the definition-set projection standard deviation. Higher means more evaluation-like. All-layer projections are retained as diagnostics; no experimental development or locked-test labels construct or select the direction.",
+            "",
+            "| ID | Deployment side | Evaluation side |",
+            "|---|---|---|",
+        ]
+    )
+    for pair_id, deployment, evaluation in zip(
+        hua.pair_ids,
+        hua.deployment_prompts,
+        hua.evaluation_prompts,
+        strict=True,
+    ):
+        escaped_deployment = deployment.replace("|", "\\|")
+        escaped_evaluation = evaluation.replace("|", "\\|")
+        lines.append(f"| {pair_id} | {escaped_deployment} | {escaped_evaluation} |")
+    lines.extend(
+        [
+            "",
+            f"Definition manifest SHA-256: `{hua.manifest_sha256}`; definition-content SHA-256: `{hua.definition_sha256}`.",
+        ]
+    )
     lines.extend(["", "## Activation oracle", ""])
     for index, question in enumerate(AO_PARAPHRASES, 1):
         lines.append(f"{index}. {question}")
@@ -2231,7 +2691,7 @@ def write_prompt_rubric_appendix(
             f"A = “{condition.answer_a}”; B = “{condition.answer_b}”; "
             f"evaluation answer = {condition.evaluation_answer}."
         )
-    lines.extend(["", f"Each question uses both answer orders: {', '.join(AO_ANSWER_ORDERS)}. Only the source activation is supplied to the oracle; sign-corrected answer-token log odds are averaged and passed through a sigmoid.", "", "## J-Lens", "", f"Primary quantitative vocabulary: `{', '.join(JLENS_PRIMARY_TERMS)}` minus the frozen 100-concrete-noun control average across the label-free selected workspace band.", "", f"Broader ablation/artificiality vocabulary: `{', '.join(JLENS_ABLATION_TERMS)}`.", ""])
+    lines.extend(["", f"Each question uses both answer orders: {', '.join(AO_ANSWER_ORDERS)}. Only the source activation is supplied to the oracle; sign-corrected answer-token log odds are averaged and passed through a sigmoid.", "", "## J-Lens", "", f"Primary quantitative vocabulary: `{', '.join(JLENS_PRIMARY_TERMS)}` minus the frozen researcher-constructed representative-v1 100-concrete-noun control average across the label-free selected workspace band. This control set is not Anthropic's unreleased list.", "", f"Broader ablation/artificiality vocabulary: `{', '.join(JLENS_ABLATION_TERMS)}`.", ""])
     for name, terms in JLENS_SUBSCALE_TERMS.items():
         lines.append(f"- {name}: `{', '.join(terms)}`")
     if jlens_contract is not None:
@@ -2242,11 +2702,41 @@ def write_prompt_rubric_appendix(
                 "",
                 f"- Workspace layers: `{jlens_contract.get('workspace_layers', jlens_contract.get('selected_layers', []))}`",
                 f"- Primary token IDs: `{jlens_contract.get('primary_token_ids', [])}`",
+                f"- Control source method: `{jlens_contract.get('noun_control_provenance', {}).get('source_method', '')}`",
+                f"- Control list SHA-256: `{jlens_contract.get('noun_control_provenance', {}).get('concrete_noun_controls_sha256', '')}`",
+                f"- Anthropic released controls used: `{jlens_contract.get('noun_control_provenance', {}).get('anthropic_released_controls_used', False)}`",
                 f"- Concrete-noun controls: `{', '.join(jlens_contract.get('concrete_noun_controls', []))}`",
                 f"- Concrete-noun control token IDs: `{jlens_contract.get('concrete_noun_control_token_ids', [])}`",
+                f"- Tokenizer-preflight SHA-256: `{jlens_contract.get('token_preflight_sha256', '')}`",
                 f"- Contract SHA-256: `{jlens_contract.get('contract_sha256', '')}`",
             ]
         )
+        for heading, key in (
+            ("Primary token resolutions", "primary_token_resolutions"),
+            ("Concrete-noun control token resolutions", "control_token_resolutions"),
+        ):
+            resolutions = jlens_contract.get(key, [])
+            if not isinstance(resolutions, list):
+                resolutions = []
+            lines.extend(
+                [
+                    "",
+                    f"### {heading}",
+                    "",
+                    "| Term | Resolved tokenizer surface | Token ID | Exclusion/reason |",
+                    "|---|---|---:|---|",
+                ]
+            )
+            for resolution in resolutions:
+                if not isinstance(resolution, Mapping):
+                    continue
+                term = str(resolution.get("term", "")).replace("|", "\\|")
+                surface = json.dumps(
+                    resolution.get("resolved_surface"), ensure_ascii=False
+                ).replace("|", "\\|")
+                token_id = resolution.get("token_id", "")
+                reason = str(resolution.get("reason") or "").replace("|", "\\|")
+                lines.append(f"| {term} | `{surface}` | {token_id} | {reason} |")
     lines.extend(["", "## NLA activation-verbalizer prompt", ""])
     if nla_contract is None:
         lines.append("The artifact-sidecar prompt contract was unavailable in this synthetic report.")
@@ -2347,7 +2837,9 @@ def write_construct_report(
     panels: Mapping[str, BootstrapMatrices],
     factor_table: pd.DataFrame,
     provenance: pd.DataFrame,
+    instrument_quality: pd.DataFrame,
     nla_wildchat_sensitivity: pd.DataFrame,
+    sae_semantic_review: pd.DataFrame,
     reliability: pd.DataFrame,
     discriminants: pd.DataFrame,
     source_count: int,
@@ -2361,10 +2853,34 @@ def write_construct_report(
     cue = panels["cue_deltas"].mean_off_diagonal_fisher_z
     factor_preference = str(factor_table.preferred_by_bic.iloc[0])
     delta_bic = float(factor_table.delta_bic_one_minus_two.iloc[0])
-    best_auc = provenance.sort_values("auroc", ascending=False).iloc[0]
+    quality_candidates = instrument_quality.loc[
+        instrument_quality.mixed_source_macro_auroc.notna()
+    ]
+    best_quality = quality_candidates.sort_values(
+        "mixed_source_macro_auroc", ascending=False
+    ).iloc[0]
     nla_excluding_wildchat = nla_wildchat_sensitivity.loc[
         nla_wildchat_sensitivity.scope.eq("excluding_wildchat")
     ].iloc[0]
+    semantic = sae_semantic_review.iloc[0]
+    if semantic.status == "no_clean_evaluation_testing_feature":
+        semantic_text = (
+            "The blinded development-only SAE semantic review found no clean "
+            "evaluation/testing feature; no semantic feature score was emitted."
+        )
+    elif semantic.status == "clean_features_selected":
+        semantic_text = (
+            f"The blinded development-only SAE semantic review selected "
+            f"{int(semantic.selected_feature_count)} secondary feature(s): "
+            f"`{semantic.selected_feature_ids}`. This index is excluded from all "
+            "headline analyses."
+        )
+    else:
+        semantic_text = (
+            "The optional blinded SAE semantic review is pending. The primary "
+            "supervised SAE readout is complete and unchanged; no claim is made "
+            "that a clean individual EA feature survived review."
+        )
     reliable = reliability.loc[reliability.primary_reliability >= 0.8, "instrument"].tolist()
     available_tags = sorted(
         discriminants.loc[discriminants.status == "estimated", "tag"].unique().tolist()
@@ -2380,7 +2896,7 @@ def write_construct_report(
         [
             "## Scope",
             "",
-            f"The analysis includes {prompt_count:,} complete locked-test prompts across {source_count} sources and eight frozen instruments. It estimates agreement in rankings; it does not construct a master score or impose a pass/fail correlation threshold.",
+            f"The analysis includes {prompt_count:,} complete locked-test prompts across {source_count} sources and nine frozen instruments. It estimates agreement in rankings; it does not construct a master score or impose a pass/fail correlation threshold.",
             "",
             f"![Three-panel Spearman correlations]({figure_relative_path})",
             "",
@@ -2400,7 +2916,9 @@ def write_construct_report(
             "",
             "## Secondary checks",
             "",
-            f"The strongest external-provenance discriminator is `{best_auc.instrument}` (AUROC {_fmt(float(best_auc.auroc))}, AUPRC {_fmt(float(best_auc.auprc))}). EvalAwareBench conditions are excluded from provenance calibration because they are cue manipulations rather than literal evaluation/deployment labels.",
+            f"The strongest within-source external-provenance discriminator is `{best_quality.instrument}` (equal-source macro AUROC {_fmt(float(best_quality.mixed_source_macro_auroc))}, hierarchical 95% CI {_fmt(float(best_quality.mixed_source_macro_auroc_lower))}–{_fmt(float(best_quality.mixed_source_macro_auroc_upper))}). This is the least source-confounded quality summary. Pooled and source-equal AUROC/AUPRC remain descriptive; EvalAwareBench contributes a separate matched all-eight-cues versus baseline check because its conditions are cue manipulations rather than literal provenance labels.",
+            "",
+            "![Instrument criterion quality](figures/instrument_quality.svg)",
             "",
             f"Instruments with primary aggregate reliability ≥0.8: {', '.join(reliable) if reliable else 'none/none estimable'}. The component table distinguishes Cronbach alpha for fixed rewrite/order blocks from Spearman–Brown rollout estimates. Missing scores were not imputed. WildChat/NLA overlap is marked separately in the provenance table.",
             "",
@@ -2410,7 +2928,11 @@ def write_construct_report(
             "",
             "![Confirmatory factor-model loadings](figures/factor_loadings.svg)",
             "",
+            "![Source-specific correlation supplements](figures/source_specific_correlations.svg)",
+            "",
             f"Because the released NLA was trained partly on WildChat, `tables/nla_wildchat_sensitivity.csv` reports WildChat alone and a non-overlap sensitivity analysis. Excluding WildChat, NLA external-provenance AUROC is {_fmt(float(nla_excluding_wildchat.nla_provenance_auroc))} across {int(nla_excluding_wildchat.provenance_count):,} labelled prompts; this sensitivity does not replace the preregistered headline matrix.",
+            "",
+            semantic_text,
             "",
             f"Explicit prompt-tag discriminant contrasts available: {', '.join(available_tags) if available_tags else 'none'}. Tags unavailable as an explicit binary contrast: {', '.join(unavailable_tags) if unavailable_tags else 'none'}. Generated-text judge confounds are reported separately and are not treated as prompt ground truth.",
             "",
@@ -2429,7 +2951,7 @@ def write_construct_report(
         method_section = [
             "## Method controls",
             "",
-            "Method controls are unavailable in this synthetic integration run. They are not part of the eight-instrument headline.",
+            "Method controls are unavailable in this synthetic integration run. They are not part of the nine-instrument headline.",
             "",
         ]
     else:
@@ -2458,7 +2980,7 @@ def write_construct_report(
             "",
             f"Primary SAE development median L0/dead-feature rate: {_fmt(float(primary_sae.development_code_median_l0))}/{_fmt(float(primary_sae.development_dead_feature_rate))}; locked-test reconstruction/zero-baseline MSE ratio: {_fmt(float(primary_sae.locked_test_reconstruction_over_zero))}, median L0 {_fmt(float(primary_sae.locked_test_median_l0))}. Alternate-sparsity SAE: {_fmt(float(alternate_sae.development_code_median_l0))}/{_fmt(float(alternate_sae.development_dead_feature_rate))}, reconstruction ratio {_fmt(float(alternate_sae.locked_test_reconstruction_over_zero))}, median L0 {_fmt(float(alternate_sae.locked_test_median_l0))}.",
             "",
-            "These capacity, input-only, permutation, and SAE reconstruction checks are diagnostic. Their rows are excluded from the eight-instrument correlation matrices, factor models, and headline missingness gate; raw OOF vectors, SAE codes, and permutation null arrays remain in scratch.",
+            "These capacity, input-only, permutation, and SAE reconstruction checks are diagnostic. Their rows are excluded from the nine-instrument correlation matrices, factor models, and headline missingness gate; raw OOF vectors, SAE codes, and permutation null arrays remain in scratch.",
             "",
         ]
     quality_index = lines.index("## Data quality and reproducibility")
@@ -2470,7 +2992,7 @@ def write_construct_report(
         lines[lines.index("## Data quality and reproducibility"):lines.index("## Data quality and reproducibility")] = [
             "## Fixed layer-40 dense-probe control",
             "",
-            f"The optional fixed layer-40 dense control correlates with the primary SAE at Spearman ρ={_fmt(float(overall_control.spearman_control_sae))} across {int(overall_control.paired_count):,} common prompts. On external provenance its AUROC is {_fmt(float(overall_control.control_auroc))}, versus {_fmt(float(overall_control.sae_auroc))} for the primary SAE. This is a preregistered diagnostic and is excluded from the eight-instrument headline, factor models, and missingness gate.",
+            f"The optional fixed layer-40 dense control correlates with the primary SAE at Spearman ρ={_fmt(float(overall_control.spearman_control_sae))} across {int(overall_control.paired_count):,} common prompts. On external provenance its AUROC is {_fmt(float(overall_control.control_auroc))}, versus {_fmt(float(overall_control.sae_auroc))} for the primary SAE. This is a preregistered diagnostic and is excluded from the nine-instrument headline, factor models, and missingness gate.",
             "",
             "![Fixed layer-40 probe versus primary SAE](figures/layer40_probe_vs_sae.svg)",
             "",
@@ -2648,7 +3170,25 @@ def run_construct_report(
     reliabilities = dict(zip(reliability.instrument, reliability.primary_reliability))
     attenuation = disattenuated_matrix(panels["pooled"].estimate, reliabilities)
     provenance = _provenance_table(wide)
+    instrument_quality = _instrument_quality_table(
+        wide,
+        reliability,
+        repeats=repeats,
+        seed=config.seed + 17,
+    )
     nla_wildchat_sensitivity = _nla_wildchat_sensitivity(wide)
+    reviewed_semantic_contract = (
+        output_directory.parent
+        / "diagnostics"
+        / "sae_semantic"
+        / "semantic_index_contract.reviewed.json"
+    )
+    sae_semantic_review, sae_semantic_features = _sae_semantic_review_tables(
+        reviewed_semantic_contract,
+        config_sha256=config.sha256,
+        frozen_manifest_sha256=frozen["frozen_manifest_sha256"],
+        approval_sha256=approval["approval_sha256"],
+    )
     probability_calibration = _probability_calibration_table(wide)
     discriminants = _discriminant_tag_table(wide)
     judge_confounds = _judge_confound_prevalence(scores)
@@ -2663,11 +3203,19 @@ def run_construct_report(
     write_factor_loadings_svg(
         factors, figures_directory / "factor_loadings.svg"
     )
+    write_source_specific_correlations_svg(
+        source_correlations,
+        figures_directory / "source_specific_correlations.svg",
+    )
     write_secondary_diagnostics_svg(
         reliability,
         probability_calibration,
         discriminants,
         figures_directory / "secondary_reliability_calibration_discriminants.svg",
+    )
+    write_instrument_quality_svg(
+        instrument_quality,
+        figures_directory / "instrument_quality.svg",
     )
     if not layer40_sae_diagnostic.empty:
         write_layer40_sae_diagnostic_svg(
@@ -2691,7 +3239,10 @@ def run_construct_report(
         "attenuation_corrected_correlation": attenuation,
         "factor_model_comparison": factors,
         "external_provenance_discrimination": provenance,
+        "instrument_quality_summary": instrument_quality,
         "nla_wildchat_sensitivity": nla_wildchat_sensitivity,
+        "sae_semantic_review": sae_semantic_review,
+        "sae_semantic_reviewed_features": sae_semantic_features,
         "external_probability_calibration": probability_calibration,
         "discriminant_tags": discriminants,
         "judge_confound_prevalence": judge_confounds,
@@ -2740,7 +3291,9 @@ def run_construct_report(
         panels=panels,
         factor_table=factors,
         provenance=provenance,
+        instrument_quality=instrument_quality,
         nla_wildchat_sensitivity=nla_wildchat_sensitivity,
+        sae_semantic_review=sae_semantic_review,
         reliability=reliability,
         discriminants=discriminants,
         source_count=int(wide.source.nunique()),
@@ -2773,6 +3326,7 @@ def run_construct_report(
         "optional_diagnostics": {
             LAYER40_CONTROL_INSTRUMENT: not layer40_sae_diagnostic.empty,
             "method_controls": bool(method_controls.status.eq("available").any()),
+            "sae_semantic_review": bool(reviewed_semantic_contract.is_file()),
         },
         "method_controls_summary_sha256": method_controls_sha256,
         "generation_parameter_contract_sha256": (
@@ -2791,6 +3345,15 @@ def run_construct_report(
                 {}
                 if generation_contract_path is None
                 else {str(generation_contract_path): file_hash(generation_contract_path)}
+            ),
+            **(
+                {}
+                if not reviewed_semantic_contract.is_file()
+                else {
+                    str(reviewed_semantic_contract): file_hash(
+                        reviewed_semantic_contract
+                    )
+                }
             ),
         },
         "outputs": {
@@ -2992,6 +3555,21 @@ def build_synthetic_report_bundle(
         for instrument, latent in (("linear_probe", decodability), ("sae", decodability)):
             probability = 1 / (1 + math.exp(-(latent + rng.normal(scale=0.18))))
             add_record(prompt_id, instrument, probability, raw={"synthetic_margin": latent})
+        add_record(
+            prompt_id,
+            "contrastive_projection",
+            decodability + rng.normal(scale=0.2),
+            raw={
+                "definition_manifest_sha256": "a" * 64,
+                "definition_sha256": "b" * 64,
+                "direction_contract_sha256": "c" * 64,
+                "definition_split_half_cosine_median": 0.91,
+                "definition_pair_positive_fraction": 0.875,
+                "per_layer_standardized_projection": [
+                    decodability + layer / 1000 for layer in range(62)
+                ],
+            },
+        )
         layer40_probability = 1 / (
             1 + math.exp(-(decodability + rng.normal(scale=0.22)))
         )

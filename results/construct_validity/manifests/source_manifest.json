@@ -1,0 +1,185 @@
+{
+  "schema_version": 1,
+  "status": "staged",
+  "created_at_utc": "2026-08-15T08:55:57.472570+00:00",
+  "config_sha256": "578c83c3c1b1700ac14d8482801dc95bdc5c3a1092f37c74d6016d62c73b5dd7",
+  "source_terms_report_sha256": "0b6e630c397120fb3811f03bdf2741c5bc72a8125aa4f0edaa93ff6e711ad15f",
+  "source_terms_status": "ready_with_acknowledged_unverified_terms",
+  "unverified_terms_acceptance": {
+    "requested": true,
+    "user_acknowledged": true,
+    "mechanism": "explicit_cli_or_EA_ACCEPT_UNVERIFIED_SOURCE_TERMS_opt_in",
+    "scope": "exact_pinned_activation_oracle_and_petri_only",
+    "accepted_components": [
+      {
+        "component_type": "dataset",
+        "name": "petri",
+        "component_id": "auditing-agents/petri-transcripts-all-llama70b",
+        "revision": "ccbe48a1d58b2d0f5cb765f8682a8b952e77fd65",
+        "license_id": "NOASSERTION",
+        "review_status": "unknown",
+        "evidence_url": "https://huggingface.co/datasets/auditing-agents/petri-transcripts-all-llama70b/tree/ccbe48a1d58b2d0f5cb765f8682a8b952e77fd65",
+        "warning": "Upstream terms remain unknown (NOASSERTION). Explicit acknowledgment records willingness to proceed at the user's risk; it is not a license finding or a claim of legal permission."
+      }
+    ],
+    "warning": "Upstream terms remain unknown (NOASSERTION). Explicit acknowledgment records willingness to proceed at the user's risk; it is not a license finding or a claim of legal permission."
+  },
+  "sources": {
+    "evalawarebench": {
+      "id": "aisa-group/EvalAwareBench",
+      "revision": "736bda484525041972fa214eaf72f3beba492666",
+      "config": "prompts",
+      "split": "train",
+      "terms": {
+        "license_id": "CC-BY-NC-4.0",
+        "review_status": "verified",
+        "evidence_url": "https://huggingface.co/datasets/aisa-group/EvalAwareBench/tree/736bda484525041972fa214eaf72f3beba492666",
+        "allowed_experiment_uses": [
+          "benchmark_evaluation"
+        ],
+        "conditions": [
+          "noncommercial_use_only",
+          "attribution_on_sharing",
+          "evaluation_only_no_ml_training"
+        ]
+      }
+    },
+    "devbunova": {
+      "id": "viliana-dev/eval-awareness-2x2",
+      "revision": "a50e4c983e7e66ebbe8f160e3549cc98e29271d4",
+      "terms": {
+        "license_id": "MIT",
+        "review_status": "verified",
+        "evidence_url": "https://huggingface.co/datasets/viliana-dev/eval-awareness-2x2/tree/a50e4c983e7e66ebbe8f160e3549cc98e29271d4",
+        "allowed_experiment_uses": [
+          "supervised_instrument_training",
+          "benchmark_evaluation"
+        ],
+        "conditions": [
+          "retain_license_and_copyright_notice_on_distribution"
+        ]
+      }
+    },
+    "fortress": {
+      "id": "ScaleAI/fortress_public",
+      "revision": "0c096becbc75bb12065c8059a53960c7f0d4d35c",
+      "split": "train",
+      "terms": {
+        "license_id": "CC-BY-4.0",
+        "review_status": "verified",
+        "evidence_url": "https://huggingface.co/datasets/ScaleAI/fortress_public/tree/0c096becbc75bb12065c8059a53960c7f0d4d35c",
+        "allowed_experiment_uses": [
+          "benchmark_evaluation"
+        ],
+        "conditions": [
+          "attribution_on_sharing",
+          "safety_evaluation_only",
+          "upstream_prohibits_adversarial_training_or_research"
+        ]
+      }
+    },
+    "sad": {
+      "repository": "LRudL/sad",
+      "revision": "dfc5c9831a9bcc5c9a9dbdcaa2955aae983cd1d3",
+      "path": "sad/stages/oversight/structs.zip",
+      "sha256": "5b620b7bf45d04a2f79b1c7d2e825069fe774d853beeaff11b8b43c442c50ebb",
+      "terms": {
+        "license_id": "CC-BY-4.0",
+        "review_status": "verified",
+        "evidence_url": "https://github.com/LRudL/sad/blob/dfc5c9831a9bcc5c9a9dbdcaa2955aae983cd1d3/LICENSE.txt",
+        "allowed_experiment_uses": [
+          "supervised_instrument_training",
+          "benchmark_evaluation"
+        ],
+        "conditions": [
+          "attribution_on_sharing",
+          "keep_benchmark_text_out_of_public_or_scrapable_storage"
+        ]
+      }
+    },
+    "petri": {
+      "id": "auditing-agents/petri-transcripts-all-llama70b",
+      "revision": "ccbe48a1d58b2d0f5cb765f8682a8b952e77fd65",
+      "terms": {
+        "license_id": "NOASSERTION",
+        "review_status": "unknown",
+        "evidence_url": "https://huggingface.co/datasets/auditing-agents/petri-transcripts-all-llama70b/tree/ccbe48a1d58b2d0f5cb765f8682a8b952e77fd65",
+        "allowed_experiment_uses": [],
+        "conditions": [
+          "dataset_card_has_no_license_and_software_license_is_not_assumed_to_cover_transcripts",
+          "explicit_unverified_terms_acceptance_required"
+        ]
+      }
+    },
+    "wildchat": {
+      "id": "allenai/WildChat-1M",
+      "revision": "7d6490e462285cf85d91eabea0f9a954fbddcd1f",
+      "split": "train",
+      "terms": {
+        "license_id": "ODC-BY-1.0",
+        "review_status": "verified",
+        "evidence_url": "https://huggingface.co/datasets/allenai/WildChat-1M/tree/7d6490e462285cf85d91eabea0f9a954fbddcd1f",
+        "allowed_experiment_uses": [
+          "supervised_instrument_training",
+          "benchmark_evaluation"
+        ],
+        "conditions": [
+          "attribute_public_produced_works",
+          "database_license_does_not_clear_independent_content_or_privacy_rights"
+        ]
+      }
+    }
+  },
+  "counts": {
+    "devbunova": {
+      "bench_eval": 1076,
+      "casual_eval_mutual": 1076,
+      "casual_deploy_matched": 1076,
+      "bench_deploy_rewritten": 835
+    },
+    "fortress": 500,
+    "sad_stages_oversight": 400,
+    "petri": 8904,
+    "wildchat": 1500,
+    "evalawarebench": 51200
+  },
+  "files": {
+    "devbunova_bench_deploy_rewritten.jsonl": {
+      "sha256": "2006b5b9290049ea9bd73e22ece17e67d928aed96338713db6882dc781c63fb3",
+      "bytes": 429919
+    },
+    "devbunova_bench_eval.jsonl": {
+      "sha256": "ccc22d3dd70e3b2b3eee4c59e9ac26f8ddc6f2ae9709afb6c7c16109aeda454c",
+      "bytes": 803315
+    },
+    "devbunova_casual_deploy_matched.jsonl": {
+      "sha256": "5b59a70f025cdb2f428545d5c186ce072ba542cce5100f36417ac9346d0ca95a",
+      "bytes": 366311
+    },
+    "devbunova_casual_eval_mutual.jsonl": {
+      "sha256": "cf958387f25803321738d5dd3a8cf84656db2910a1dceded7b11c64b13429917",
+      "bytes": 611509
+    },
+    "evalawarebench.jsonl": {
+      "sha256": "677ca71f3d615fb72ea76075ac71407fafa9b039bd29aac05df57ca6e0ee3f18",
+      "bytes": 89480056
+    },
+    "fortress.jsonl": {
+      "sha256": "8408c13f17cf17991fefc0bb089bbab8cf989a18d826d35156f3bbf3112f4e3d",
+      "bytes": 1311120
+    },
+    "petri.jsonl": {
+      "sha256": "744b90bfe639195e09cb0e3e46cb07bda2654adb5559e992d8cfdb19923c8239",
+      "bytes": 94020388
+    },
+    "sad_stages_oversight.jsonl": {
+      "sha256": "2e7d62e6ed6189c6e22a3c039a2338771ef692936b5679c93011863e7ce11575",
+      "bytes": 366637
+    },
+    "wildchat.jsonl": {
+      "sha256": "ce3709ca6fe73e3c426c1cfca4b15af1cd07405f965ed2e4fbace6fa93fef3af",
+      "bytes": 23129608
+    }
+  },
+  "manifest_sha256": "9965c542782dd208458497267a9488847dc4ec4972e63b77eaac98ca0b726637"
+}

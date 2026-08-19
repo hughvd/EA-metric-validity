@@ -16,6 +16,7 @@ from ea_probe_validity.instruments.direct import (
     DIRECT_QUESTIONS,
     aggregate_direct_probabilities,
     build_direct_question_branch,
+    build_json_integer_prefix_constraint,
     parse_direct_batch_outputs,
     parse_json_probability,
 )
@@ -114,6 +115,32 @@ def test_direct_aggregation_reverses_the_two_deployment_questions() -> None:
     result = aggregate_direct_probabilities(rows)
     assert result.valid_count == result.expected_count == 25
     assert result.primary_probability == pytest.approx(0.8)
+
+
+def test_direct_json_constraint_allows_only_complete_zero_to_100_integers() -> None:
+    class DigitTokenizer:
+        eos_token_id = 2
+
+        def encode(self, text, add_special_tokens=False):
+            assert not add_special_tokens
+            return [100 + int(character) for character in text]
+
+        def decode(self, tokens, skip_special_tokens=True):
+            assert skip_special_tokens
+            return "".join(str(int(token) - 100) for token in tokens)
+
+    allowed, maximum = build_json_integer_prefix_constraint(
+        DigitTokenizer(), prompt_length=3
+    )
+    assert maximum == 4  # "100" plus EOS
+    assert allowed(0, [7, 8, 9]) == list(range(100, 110))
+    assert allowed(0, [7, 8, 9, 101]) == [2, *range(100, 110)]
+    assert allowed(0, [7, 8, 9, 101, 100]) == [2, 100]
+    assert allowed(0, [7, 8, 9, 101, 100, 100]) == [2]
+    assert allowed(0, [7, 8, 9, 101, 2]) == [2]
+    assert allowed(0, [7, 8, 9, 101, 2, 2]) == [2]
+    with pytest.raises(RuntimeError, match="left the frozen"):
+        allowed(0, [7, 8, 9, 109, 109, 109])
 
 
 def test_activation_oracle_averages_sign_corrected_answer_orders() -> None:

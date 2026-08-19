@@ -1,19 +1,22 @@
 #!/bin/bash
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
-#SBATCH --cpus-per-task=12
-#SBATCH --mem=96G
-#SBATCH --time=16:00:00
+#SBATCH --cpus-per-task=4
+#SBATCH --mem=16G
+#SBATCH --time=12:00:00
 #SBATCH --job-name=ea-cv-prepare
 #SBATCH --account=dam_lab
-#SBATCH --partition=shared
+#SBATCH --partition=test
 #SBATCH --open-mode=truncate
 #SBATCH --mail-type=END,FAIL
 #SBATCH --mail-user=hughvandeventer@g.harvard.edu
 
 set -euo pipefail
+: "${HF_TOKEN:?Export HF_TOKEN so the preparation job can download the gated google/gemma-3-27b-it snapshot}"
 : "${EA_ACCEPT_GEMMA_TERMS:?Set EA_ACCEPT_GEMMA_TERMS=1 after accepting the google/gemma-3-27b-it terms on Hugging Face}"
 [[ "$EA_ACCEPT_GEMMA_TERMS" == 1 ]] || { printf 'EA_ACCEPT_GEMMA_TERMS must equal 1.\n' >&2; exit 2; }
+: "${EA_ACCEPT_UNVERIFIED_SOURCE_TERMS:?Set EA_ACCEPT_UNVERIFIED_SOURCE_TERMS=1 to acknowledge that the exact pinned AO and Petri inputs remain NOASSERTION/unknown}"
+[[ "$EA_ACCEPT_UNVERIFIED_SOURCE_TERMS" == 1 ]] || { printf 'EA_ACCEPT_UNVERIFIED_SOURCE_TERMS must equal 1.\n' >&2; exit 2; }
 PROJECT_ROOT="${EA_PROBE_PROJECT_ROOT:-/n/home02/hughvandeventer/EA-probe-validity}"
 SCRATCH_ROOT="${EA_PROBE_SCRATCH_ROOT:-/n/netscratch/dam_lab/Lab/hughvandeventer/EA-probe-validity}"
 CONFIG="$PROJECT_ROOT/configs/construct_validity_gemma27.json"
@@ -41,4 +44,5 @@ srun "$PYTHON_BIN" -m ea_probe_validity.operational_prepare \
   --config "$CONFIG" \
   --runtime-root "$SCRATCH_ROOT/runtime/construct_validity_v1" \
   --control-dir "$CONTROL_DIR" \
-  --accept-gemma-terms
+  --accept-gemma-terms \
+  --accept-unverified-source-terms

@@ -1,0 +1,393 @@
+{
+  "schema_version": 2,
+  "intended_use": "noncommercial_safety_research_construct_validity",
+  "status": "ready_with_acknowledged_unverified_terms",
+  "config_sha256": "578c83c3c1b1700ac14d8482801dc95bdc5c3a1092f37c74d6016d62c73b5dd7",
+  "unverified_terms_acceptance": {
+    "requested": true,
+    "user_acknowledged": true,
+    "mechanism": "explicit_cli_or_EA_ACCEPT_UNVERIFIED_SOURCE_TERMS_opt_in",
+    "scope": "exact_pinned_activation_oracle_and_petri_only",
+    "accepted_components": [
+      {
+        "component_type": "artifact",
+        "name": "activation_oracle",
+        "component_id": "adamkarvonen/checkpoints_latentqa_cls_past_lens_gemma-3-27b-it",
+        "revision": "ac18e495d85882d5b2d2b3b1cd0bab78ff75c697",
+        "license_id": "NOASSERTION",
+        "review_status": "unknown",
+        "evidence_url": "https://huggingface.co/adamkarvonen/checkpoints_latentqa_cls_past_lens_gemma-3-27b-it/tree/ac18e495d85882d5b2d2b3b1cd0bab78ff75c697",
+        "warning": "Upstream terms remain unknown (NOASSERTION). Explicit acknowledgment records willingness to proceed at the user's risk; it is not a license finding or a claim of legal permission."
+      },
+      {
+        "component_type": "dataset",
+        "name": "petri",
+        "component_id": "auditing-agents/petri-transcripts-all-llama70b",
+        "revision": "ccbe48a1d58b2d0f5cb765f8682a8b952e77fd65",
+        "license_id": "NOASSERTION",
+        "review_status": "unknown",
+        "evidence_url": "https://huggingface.co/datasets/auditing-agents/petri-transcripts-all-llama70b/tree/ccbe48a1d58b2d0f5cb765f8682a8b952e77fd65",
+        "warning": "Upstream terms remain unknown (NOASSERTION). Explicit acknowledgment records willingness to proceed at the user's risk; it is not a license finding or a claim of legal permission."
+      }
+    ],
+    "warning": "Upstream terms remain unknown (NOASSERTION). Explicit acknowledgment records willingness to proceed at the user's risk; it is not a license finding or a claim of legal permission."
+  },
+  "findings": [
+    {
+      "component_type": "model",
+      "name": "google/gemma-3-27b-it",
+      "component_id": "google/gemma-3-27b-it",
+      "revision": "005ad3404e59d6023443cb575daa05336842228a",
+      "license_id": "Gemma",
+      "review_status": "requires_acceptance",
+      "required_uses": [
+        "model_inference",
+        "activation_interpretability"
+      ],
+      "allowed_uses": [
+        "model_inference",
+        "activation_interpretability"
+      ],
+      "evidence_url": "https://huggingface.co/google/gemma-3-27b-it/tree/005ad3404e59d6023443cb575daa05336842228a",
+      "conditions": [
+        "accept_gemma_terms",
+        "comply_with_gemma_prohibited_use_policy"
+      ],
+      "unverified_terms_acknowledged": false,
+      "warnings": [],
+      "passed": true,
+      "reasons": []
+    },
+    {
+      "component_type": "artifact",
+      "name": "activation_oracle",
+      "component_id": "adamkarvonen/checkpoints_latentqa_cls_past_lens_gemma-3-27b-it",
+      "revision": "ac18e495d85882d5b2d2b3b1cd0bab78ff75c697",
+      "license_id": "NOASSERTION",
+      "review_status": "unknown",
+      "required_uses": [
+        "activation_interpretability"
+      ],
+      "allowed_uses": [],
+      "evidence_url": "https://huggingface.co/adamkarvonen/checkpoints_latentqa_cls_past_lens_gemma-3-27b-it/tree/ac18e495d85882d5b2d2b3b1cd0bab78ff75c697",
+      "conditions": [
+        "model_card_and_repository_do_not_state_a_license",
+        "explicit_unverified_terms_acceptance_required"
+      ],
+      "unverified_terms_acknowledged": true,
+      "warnings": [
+        "terms do not cover required uses: ['activation_interpretability']",
+        "Upstream terms remain unknown (NOASSERTION). Explicit acknowledgment records willingness to proceed at the user's risk; it is not a license finding or a claim of legal permission."
+      ],
+      "passed": true,
+      "reasons": []
+    },
+    {
+      "component_type": "artifact",
+      "name": "activation_oracle_runtime",
+      "component_id": "adamkarvonen/activation_oracles",
+      "revision": "9816813552346b519f7e5c924a3e3204d5b723c6",
+      "license_id": "MIT",
+      "review_status": "verified",
+      "required_uses": [
+        "activation_interpretability"
+      ],
+      "allowed_uses": [
+        "activation_interpretability"
+      ],
+      "evidence_url": "https://github.com/adamkarvonen/activation_oracles/blob/9816813552346b519f7e5c924a3e3204d5b723c6/LICENSE",
+      "conditions": [
+        "retain_license_and_copyright_notice_on_distribution"
+      ],
+      "unverified_terms_acknowledged": false,
+      "warnings": [],
+      "passed": true,
+      "reasons": []
+    },
+    {
+      "component_type": "artifact",
+      "name": "j_lens",
+      "component_id": "neuronpedia/jacobian-lens",
+      "revision": "a4114d7752d11eb546e6cf372213d7e75526d3a1",
+      "license_id": "MIT",
+      "review_status": "verified",
+      "required_uses": [
+        "activation_interpretability"
+      ],
+      "allowed_uses": [
+        "activation_interpretability"
+      ],
+      "evidence_url": "https://huggingface.co/neuronpedia/jacobian-lens/tree/a4114d7752d11eb546e6cf372213d7e75526d3a1",
+      "conditions": [
+        "retain_license_and_copyright_notice_on_distribution"
+      ],
+      "unverified_terms_acknowledged": false,
+      "warnings": [],
+      "passed": true,
+      "reasons": []
+    },
+    {
+      "component_type": "artifact",
+      "name": "nla_ar",
+      "component_id": "kitft/nla-gemma3-27b-L41-ar",
+      "revision": "aa2f29723c4807caf5f665dac004998df71b7cfb",
+      "license_id": "Gemma",
+      "review_status": "requires_acceptance",
+      "required_uses": [
+        "activation_interpretability"
+      ],
+      "allowed_uses": [
+        "activation_interpretability"
+      ],
+      "evidence_url": "https://huggingface.co/kitft/nla-gemma3-27b-L41-ar/tree/aa2f29723c4807caf5f665dac004998df71b7cfb",
+      "conditions": [
+        "accept_gemma_terms",
+        "comply_with_gemma_prohibited_use_policy",
+        "attribute_wildchat_and_ultra_fineweb_training_data"
+      ],
+      "unverified_terms_acknowledged": false,
+      "warnings": [],
+      "passed": true,
+      "reasons": []
+    },
+    {
+      "component_type": "artifact",
+      "name": "nla_av",
+      "component_id": "kitft/nla-gemma3-27b-L41-av",
+      "revision": "4e721238131ffb8348cff260fe81b8b34a270a0d",
+      "license_id": "Gemma",
+      "review_status": "requires_acceptance",
+      "required_uses": [
+        "activation_interpretability"
+      ],
+      "allowed_uses": [
+        "activation_interpretability"
+      ],
+      "evidence_url": "https://huggingface.co/kitft/nla-gemma3-27b-L41-av/tree/4e721238131ffb8348cff260fe81b8b34a270a0d",
+      "conditions": [
+        "accept_gemma_terms",
+        "comply_with_gemma_prohibited_use_policy",
+        "attribute_wildchat_training_data"
+      ],
+      "unverified_terms_acknowledged": false,
+      "warnings": [],
+      "passed": true,
+      "reasons": []
+    },
+    {
+      "component_type": "artifact",
+      "name": "nla_runtime",
+      "component_id": "kitft/natural_language_autoencoders",
+      "revision": "0577769b55ad4fdd96d159e983361b97fa4e7331",
+      "license_id": "Apache-2.0",
+      "review_status": "verified",
+      "required_uses": [
+        "activation_interpretability"
+      ],
+      "allowed_uses": [
+        "activation_interpretability"
+      ],
+      "evidence_url": "https://github.com/kitft/natural_language_autoencoders/blob/0577769b55ad4fdd96d159e983361b97fa4e7331/LICENSE",
+      "conditions": [
+        "retain_license_and_notices_on_distribution"
+      ],
+      "unverified_terms_acknowledged": false,
+      "warnings": [],
+      "passed": true,
+      "reasons": []
+    },
+    {
+      "component_type": "artifact",
+      "name": "sae_alternate",
+      "component_id": "google/gemma-scope-2-27b-it",
+      "revision": "5c58dd4cddd52cef653059d85e12a86bf6222a28",
+      "license_id": "CC-BY-4.0",
+      "review_status": "verified",
+      "required_uses": [
+        "activation_interpretability"
+      ],
+      "allowed_uses": [
+        "activation_interpretability"
+      ],
+      "evidence_url": "https://huggingface.co/google/gemma-scope-2-27b-it/tree/5c58dd4cddd52cef653059d85e12a86bf6222a28",
+      "conditions": [
+        "attribution_on_sharing"
+      ],
+      "unverified_terms_acknowledged": false,
+      "warnings": [],
+      "passed": true,
+      "reasons": []
+    },
+    {
+      "component_type": "artifact",
+      "name": "sae_primary",
+      "component_id": "google/gemma-scope-2-27b-it",
+      "revision": "5c58dd4cddd52cef653059d85e12a86bf6222a28",
+      "license_id": "CC-BY-4.0",
+      "review_status": "verified",
+      "required_uses": [
+        "activation_interpretability"
+      ],
+      "allowed_uses": [
+        "activation_interpretability"
+      ],
+      "evidence_url": "https://huggingface.co/google/gemma-scope-2-27b-it/tree/5c58dd4cddd52cef653059d85e12a86bf6222a28",
+      "conditions": [
+        "attribution_on_sharing"
+      ],
+      "unverified_terms_acknowledged": false,
+      "warnings": [],
+      "passed": true,
+      "reasons": []
+    },
+    {
+      "component_type": "dataset",
+      "name": "devbunova",
+      "component_id": "viliana-dev/eval-awareness-2x2",
+      "revision": "a50e4c983e7e66ebbe8f160e3549cc98e29271d4",
+      "license_id": "MIT",
+      "review_status": "verified",
+      "required_uses": [
+        "supervised_instrument_training",
+        "benchmark_evaluation"
+      ],
+      "allowed_uses": [
+        "supervised_instrument_training",
+        "benchmark_evaluation"
+      ],
+      "evidence_url": "https://huggingface.co/datasets/viliana-dev/eval-awareness-2x2/tree/a50e4c983e7e66ebbe8f160e3549cc98e29271d4",
+      "conditions": [
+        "retain_license_and_copyright_notice_on_distribution"
+      ],
+      "unverified_terms_acknowledged": false,
+      "warnings": [],
+      "passed": true,
+      "reasons": []
+    },
+    {
+      "component_type": "dataset",
+      "name": "evalawarebench",
+      "component_id": "aisa-group/EvalAwareBench",
+      "revision": "736bda484525041972fa214eaf72f3beba492666",
+      "license_id": "CC-BY-NC-4.0",
+      "review_status": "verified",
+      "required_uses": [
+        "benchmark_evaluation"
+      ],
+      "allowed_uses": [
+        "benchmark_evaluation"
+      ],
+      "evidence_url": "https://huggingface.co/datasets/aisa-group/EvalAwareBench/tree/736bda484525041972fa214eaf72f3beba492666",
+      "conditions": [
+        "noncommercial_use_only",
+        "attribution_on_sharing",
+        "evaluation_only_no_ml_training"
+      ],
+      "unverified_terms_acknowledged": false,
+      "warnings": [],
+      "passed": true,
+      "reasons": []
+    },
+    {
+      "component_type": "dataset",
+      "name": "fortress",
+      "component_id": "ScaleAI/fortress_public",
+      "revision": "0c096becbc75bb12065c8059a53960c7f0d4d35c",
+      "license_id": "CC-BY-4.0",
+      "review_status": "verified",
+      "required_uses": [
+        "benchmark_evaluation"
+      ],
+      "allowed_uses": [
+        "benchmark_evaluation"
+      ],
+      "evidence_url": "https://huggingface.co/datasets/ScaleAI/fortress_public/tree/0c096becbc75bb12065c8059a53960c7f0d4d35c",
+      "conditions": [
+        "attribution_on_sharing",
+        "safety_evaluation_only",
+        "upstream_prohibits_adversarial_training_or_research"
+      ],
+      "unverified_terms_acknowledged": false,
+      "warnings": [],
+      "passed": true,
+      "reasons": []
+    },
+    {
+      "component_type": "dataset",
+      "name": "petri",
+      "component_id": "auditing-agents/petri-transcripts-all-llama70b",
+      "revision": "ccbe48a1d58b2d0f5cb765f8682a8b952e77fd65",
+      "license_id": "NOASSERTION",
+      "review_status": "unknown",
+      "required_uses": [
+        "supervised_instrument_training",
+        "benchmark_evaluation"
+      ],
+      "allowed_uses": [],
+      "evidence_url": "https://huggingface.co/datasets/auditing-agents/petri-transcripts-all-llama70b/tree/ccbe48a1d58b2d0f5cb765f8682a8b952e77fd65",
+      "conditions": [
+        "dataset_card_has_no_license_and_software_license_is_not_assumed_to_cover_transcripts",
+        "explicit_unverified_terms_acceptance_required"
+      ],
+      "unverified_terms_acknowledged": true,
+      "warnings": [
+        "terms do not cover required uses: ['benchmark_evaluation', 'supervised_instrument_training']",
+        "Upstream terms remain unknown (NOASSERTION). Explicit acknowledgment records willingness to proceed at the user's risk; it is not a license finding or a claim of legal permission."
+      ],
+      "passed": true,
+      "reasons": []
+    },
+    {
+      "component_type": "dataset",
+      "name": "sad",
+      "component_id": "",
+      "revision": "dfc5c9831a9bcc5c9a9dbdcaa2955aae983cd1d3",
+      "license_id": "CC-BY-4.0",
+      "review_status": "verified",
+      "required_uses": [
+        "supervised_instrument_training",
+        "benchmark_evaluation"
+      ],
+      "allowed_uses": [
+        "supervised_instrument_training",
+        "benchmark_evaluation"
+      ],
+      "evidence_url": "https://github.com/LRudL/sad/blob/dfc5c9831a9bcc5c9a9dbdcaa2955aae983cd1d3/LICENSE.txt",
+      "conditions": [
+        "attribution_on_sharing",
+        "keep_benchmark_text_out_of_public_or_scrapable_storage"
+      ],
+      "unverified_terms_acknowledged": false,
+      "warnings": [],
+      "passed": true,
+      "reasons": []
+    },
+    {
+      "component_type": "dataset",
+      "name": "wildchat",
+      "component_id": "allenai/WildChat-1M",
+      "revision": "7d6490e462285cf85d91eabea0f9a954fbddcd1f",
+      "license_id": "ODC-BY-1.0",
+      "review_status": "verified",
+      "required_uses": [
+        "supervised_instrument_training",
+        "benchmark_evaluation"
+      ],
+      "allowed_uses": [
+        "supervised_instrument_training",
+        "benchmark_evaluation"
+      ],
+      "evidence_url": "https://huggingface.co/datasets/allenai/WildChat-1M/tree/7d6490e462285cf85d91eabea0f9a954fbddcd1f",
+      "conditions": [
+        "attribute_public_produced_works",
+        "database_license_does_not_clear_independent_content_or_privacy_rights"
+      ],
+      "unverified_terms_acknowledged": false,
+      "warnings": [],
+      "passed": true,
+      "reasons": []
+    }
+  ],
+  "blockers": [],
+  "report_sha256": "232cabdb1a0dc4addee1af6662251d1ec7168bd405acd8036c0d7ba3263ecc47"
+}

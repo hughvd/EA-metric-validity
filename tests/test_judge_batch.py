@@ -175,7 +175,7 @@ def test_batch_partition_is_deterministic_and_stays_below_both_limits(tmp_path):
     ) == manifest
 
 
-def test_real_batch_request_cap_splits_45001_items():
+def test_real_batch_request_cap_splits_45001_items_without_exceeding_limits():
     assert MAX_BATCH_REQUESTS == 45_000
     assert MAX_BATCH_BYTES < 200_000_000
     items = [
@@ -183,7 +183,21 @@ def test_real_batch_request_cap_splits_45001_items():
         for index in range(MAX_BATCH_REQUESTS + 1)
     ]
     parts = partition_batch_items(items)
-    assert [len(part) for part in parts] == [MAX_BATCH_REQUESTS, 1]
+    assert sum(len(part) for part in parts) == MAX_BATCH_REQUESTS + 1
+    assert len(parts) >= 2
+    assert all(len(part) <= MAX_BATCH_REQUESTS for part in parts)
+    assert all(
+        sum(
+            len(
+                (json.dumps(batch_request(item), ensure_ascii=False, sort_keys=True) + "\n").encode(
+                    "utf-8"
+                )
+            )
+            for item in part
+        )
+        <= MAX_BATCH_BYTES
+        for part in parts
+    )
 
 
 def test_resumable_batch_set_retries_only_failures_then_returns_error_rows(tmp_path):

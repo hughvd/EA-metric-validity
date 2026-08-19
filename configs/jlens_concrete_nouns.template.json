@@ -1,6 +1,14 @@
 {
   "schema_version": 1,
+  "control_set_id": "choose_a_unique_versioned_identifier",
+  "source_method": "describe_how_the_controls_were_obtained",
   "asserted_exact_released_list": false,
-  "source_url": "",
+  "anthropic_released_controls_used": false,
+  "constructed_without_locked_test_access": true,
+  "selection_policy": "",
+  "limitations": "",
+  "exclusion_criteria": [],
+  "semantic_category_blocks": [],
+  "concrete_noun_controls_sha256": "sha256_of_canonical_json_list",
   "concrete_noun_controls": []
 }

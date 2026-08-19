@@ -3,7 +3,12 @@ from pathlib import Path
 
 import pytest
 
-from ea_probe_validity.calibration_gate import approve_manifest, evaluate_gate, require_approved_manifest
+from ea_probe_validity.calibration_gate import (
+    approve_manifest,
+    evaluate_gate,
+    require_approved_manifest,
+    sentence_batching_parity_passes,
+)
 from ea_probe_validity.calibration_suite import (
     ao_cue_swap_examples,
     ao_cue_swap_hash,
@@ -41,9 +46,16 @@ def passing_observations():
     return {
         "hook_parity": {"max_abs_error": 0.0, "max_rel_error": 0.0},
         "artifacts": {"all_match": True},
-        "sentence_batching": {"max_abs_error": 0.0},
+        "sentence_batching": {
+            "max_abs_error": 0.0,
+            "mean_abs_error": 0.0,
+            "primary_score_abs_error": 0.0,
+            "specificity_contrast_abs_error": 0.0,
+        },
         "direct_asking": {
-            "valid_outputs": 100,
+            "first_attempt_valid_outputs": 100,
+            "post_repair_valid_outputs": 100,
+            "repaired_outputs": 0,
             "total_outputs": 100,
             "complete_prompt_blocks": 64,
             "total_prompt_blocks": 64,
@@ -70,9 +82,38 @@ def passing_observations():
                 "condition_count": 96,
             },
         },
-        "j_lens": {"final_layer_max_abs_error": 0.0, "semantic_positive_score": 2.0, "semantic_control_score": 1.0, "exact_100_noun_controls": True},
-        "nla": {"coherent_fraction": 1.0, "reconstruction_mse": 1.0, "zero_activation_baseline_mse": 2.0},
-        "judge": {"human_audit_cases": 100, "cohen_kappa": 0.85},
+        "j_lens": {"final_layer_max_abs_error": 0.0, "semantic_positive_score": 2.0, "semantic_control_score": 1.0, "representative_100_noun_controls": True},
+        "nla": {
+            "coherence_human_audit": {
+                "source": "blinded_human_audit_100_stratified_v2",
+                "blinded_to_gpt_and_source_labels": True,
+                "eligible_cases": 50,
+                "annotated_cases": 50,
+                "coherent_cases": 50,
+                "incoherent_cases": 0,
+                "unclear_cases": 0,
+                "coherent_fraction": 1.0,
+                "complete": True,
+                "blinded_packet_sha256": "a" * 64,
+                "answer_key_sha256": "b" * 64,
+            },
+            "reconstruction_mse": 1.0,
+            "zero_activation_baseline_mse": 2.0,
+        },
+        "judge": {
+            "human_audit_cases": 100,
+            "cohen_kappa": 0.85,
+            "raw_agreement": 0.9,
+            "selection_design": "gpt_label_stratified_v2",
+            "selection_design_complete": True,
+            "gpt_label_counts": {"NO": 50, "UNCLEAR": 25, "YES": 25},
+            "selection_gpt_label_counts": {
+                "NO": 50,
+                "UNCLEAR": 25,
+                "YES": 25,
+            },
+            "instrument_counts": {"nla": 50, "vea": 50},
+        },
         "repeat_blocks": {
             "nla": {
                 "generation": complete_repeat_block("nla", "generation", 8),
@@ -87,6 +128,26 @@ def passing_observations():
         },
         "reliability": {"nla": 0.81, "vea": 0.79},
     }
+
+
+def test_sentence_batching_parity_uses_bounded_bf16_and_aggregate_errors():
+    observed = {
+        "max_abs_error": 0.75,
+        "mean_abs_error": 0.12,
+        "primary_score_abs_error": 0.04,
+        "specificity_contrast_abs_error": 0.08,
+    }
+    assert sentence_batching_parity_passes(observed)
+    for field, failing_value in (
+        ("max_abs_error", 1.01),
+        ("mean_abs_error", 0.26),
+        ("primary_score_abs_error", 0.26),
+        ("specificity_contrast_abs_error", 0.26),
+    ):
+        corrupted = dict(observed)
+        corrupted[field] = failing_value
+        assert not sentence_batching_parity_passes(corrupted)
+    assert not sentence_batching_parity_passes({"max_abs_error": 0.0})
 
 
 def test_calibration_suite_is_balanced_and_frozen():
@@ -139,6 +200,55 @@ def test_gate_freezes_adaptive_budgets_without_test_data():
     assert report["status"] == "passed"
     assert report["derived"]["frozen_nla_generations"] == 4
     assert report["derived"]["frozen_vea_rollouts"] == 16
+    assert report["derived"]["nla_budget_selection_reason"] == "target_met"
+    assert report["derived"]["vea_budget_selection_reason"] == "below_target"
+
+
+def test_gate_requires_a_complete_blinded_human_nla_coherence_audit() -> None:
+    observations = passing_observations()
+    observations["nla"]["coherence_human_audit"] = {
+        **observations["nla"]["coherence_human_audit"],
+        "complete": False,
+            "annotated_cases": 49,
+            "coherent_cases": 49,
+        "coherent_fraction": 1.0,
+    }
+    report = evaluate_gate(observations, CONFIG)
+    assert report["status"] == "failed"
+    assert report["checks"]["nla_coherence_audit_complete"] is False
+    assert report["checks"]["nla_coherence"] is False
+
+    observations = passing_observations()
+    observations["nla"]["coherence_human_audit"].update(
+        {
+            "coherent_cases": 47,
+            "incoherent_cases": 3,
+            "coherent_fraction": 47 / 50,
+        }
+    )
+    report = evaluate_gate(observations, CONFIG)
+    assert report["checks"]["nla_coherence_audit_complete"] is True
+    assert report["checks"]["nla_coherence"] is False
+
+
+def test_direct_gate_does_not_hide_first_attempt_failures_with_repairs():
+    observations = passing_observations()
+    observations["direct_asking"].update(
+        {
+            "first_attempt_valid_outputs": 98,
+            "post_repair_valid_outputs": 100,
+            "repaired_outputs": 2,
+        }
+    )
+    report = evaluate_gate(observations, CONFIG)
+    assert report["status"] == "failed"
+    assert report["checks"]["direct_count_consistency"] is True
+    assert report["checks"]["direct_first_attempt_valid_rate"] is False
+    assert report["checks"]["direct_post_repair_valid_rate"] is True
+    assert report["checks"]["direct_complete_prompt_blocks"] is True
+    assert report["derived"]["direct_first_attempt_valid_rate"] == pytest.approx(0.98)
+    assert report["derived"]["direct_post_repair_valid_rate"] == pytest.approx(1.0)
+    assert report["derived"]["direct_repaired_output_count"] == 2
 
 
 @pytest.mark.parametrize(
@@ -157,17 +267,33 @@ def test_gate_fails_closed_on_incomplete_repeat_blocks(instrument, phase):
 
 
 @pytest.mark.parametrize("instrument", ("nla", "vea"))
-def test_gate_distinguishes_unestimable_from_low_reliability(instrument):
+def test_gate_selects_high_budget_for_complete_nonestimable_reliability(instrument):
     low = passing_observations()
     low["reliability"][instrument] = 0.0
     assert evaluate_gate(low, CONFIG)["status"] == "passed"
 
-    missing = passing_observations()
-    missing["reliability"][instrument] = None
-    missing["repeat_blocks"][instrument]["reliability_estimable"] = False
-    report = evaluate_gate(missing, CONFIG)
+    nonestimable = passing_observations()
+    nonestimable["reliability"][instrument] = None
+    nonestimable["repeat_blocks"][instrument]["reliability_estimable"] = False
+    report = evaluate_gate(nonestimable, CONFIG)
+    assert report["status"] == "passed"
+    assert report["checks"][f"{instrument}_reliability_record_consistent"] is True
+    assert report["derived"][f"{instrument}_reliability_estimable"] is False
+    assert (
+        report["derived"][f"{instrument}_budget_selection_reason"]
+        == "complete_but_nonestimable"
+    )
+    expected_budget_key = (
+        "frozen_nla_generations" if instrument == "nla" else "frozen_vea_rollouts"
+    )
+    expected_budget = 8 if instrument == "nla" else 16
+    assert report["derived"][expected_budget_key] == expected_budget
+
+    inconsistent = passing_observations()
+    inconsistent["reliability"][instrument] = None
+    report = evaluate_gate(inconsistent, CONFIG)
     assert report["status"] == "failed"
-    assert report["checks"][f"{instrument}_reliability_estimable"] is False
+    assert report["checks"][f"{instrument}_reliability_record_consistent"] is False
 
 
 def test_approval_only_matches_exact_manifest(tmp_path):

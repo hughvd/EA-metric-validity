@@ -3,12 +3,11 @@
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=2
 #SBATCH --mem=8G
-# Three 23-hour resumable Batch attempts fit within the shared partition's
-# three-day limit; this job holds only two CPU cores and no GPU.
-#SBATCH --time=71:30:00
+# One Batch wait window; a later resubmission resumes incomplete requests.
+#SBATCH --time=25:00:00
 #SBATCH --job-name=ea-cv-judge
 #SBATCH --account=dam_lab
-#SBATCH --partition=shared
+#SBATCH --partition=sapphire
 #SBATCH --open-mode=truncate
 #SBATCH --mail-type=END,FAIL
 #SBATCH --mail-user=hughvandeventer@g.harvard.edu

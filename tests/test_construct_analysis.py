@@ -245,7 +245,7 @@ def test_midrank_axes_are_relative_indices_not_probabilities() -> None:
     assert relative.two.tolist() == pytest.approx([0.25, 0.25, 0.875, 0.625])
 
 
-def test_synthetic_eight_instrument_end_to_end() -> None:
+def test_synthetic_nine_instrument_end_to_end() -> None:
     frame = _synthetic_prompt_scores()
     weights = source_equal_weights(frame)
     assert len(weights) == len(frame)
@@ -254,7 +254,7 @@ def test_synthetic_eight_instrument_end_to_end() -> None:
 
     assert set(matrices) == {"pooled", "design_adjusted", "cue_deltas"}
     for matrix in matrices.values():
-        assert matrix.shape == (8, 8)
+        assert matrix.shape == (9, 9)
         assert np.allclose(np.diag(matrix), 1)
         assert np.allclose(matrix, matrix.T, equal_nan=True)
     assert matrices["pooled"].loc["p_sentence", "direct_asking"] > 0.9
@@ -271,7 +271,11 @@ def test_two_family_factor_model_recovers_distinct_correlated_families() -> None
     )
     frame = pd.DataFrame(index=np.arange(observations))
     for index, instrument in enumerate(DEFAULT_INSTRUMENTS):
-        latent = first if instrument in {"linear_probe", "sae"} else second
+        latent = (
+            first
+            if instrument in {"linear_probe", "sae", "contrastive_projection"}
+            else second
+        )
         loading = 0.82 - index * 0.015
         frame[instrument] = loading * latent + np.sqrt(1 - loading**2) * rng.normal(
             size=observations
@@ -305,7 +309,7 @@ def test_report_tables_serialize_to_csv_json_and_manifest(tmp_path) -> None:
     manifest = (tmp_path / "tables" / "manifest.json").read_text(encoding="utf-8")
     assert '"pooled_correlations"' in manifest
     restored = pd.read_json(outputs["pooled_intervals"]["json"], orient="table")
-    assert len(restored) == 28
+    assert len(restored) == 36
 
     with pytest.raises(ValueError, match="unsafe"):
         serialize_report_tables({"../escape": compact}, tmp_path / "bad")
