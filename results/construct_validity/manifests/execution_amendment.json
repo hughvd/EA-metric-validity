@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "status": "approved",
+  "amendment_id": "computational_curtailment_2026-08-19",
+  "approved_at_utc": "2026-08-20T02:11:42Z",
+  "approved_by": "hughvandeventer (user-authorized in conversation)",
+  "base_frozen_manifest_sha256": "eba3b7d9a9b28a75239e21b2876d9ec52b8efb4b6eb5d1969de808babce32623",
+  "reason": "Retain all 85 completed dense full-pipeline label permutations and explicitly omit the computationally infeasible SAE permutation null so headline construct-validity scoring can proceed before the workshop deadline.",
+  "changed_files": {
+    "PROTOCOL_AMENDMENTS.md": {
+      "original_sha256": "92d8e9f75e436c221c95b944675a19510cdb33f7f99342a0e29a0506cd481316",
+      "amended_sha256": "22c23d93e3e1c2dfe436b13489586de0800221b4d73f1836ba7c23362345f6fb"
+    },
+    "src/ea_probe_validity/calibration_gate.py": {
+      "original_sha256": "f98c23f2ae3d7674ba978b31eeafa6b00f53eff9ce6d739984e3346298f46bd8",
+      "amended_sha256": "841c3ec8b029d7bab5c0b0cd215f2c3670ce458f3371e323aa0742c6ba27a545"
+    },
+    "src/ea_probe_validity/construct_runner.py": {
+      "original_sha256": "30ebcd0d4272af9d6319220b274cc4806830dc6bc5a5b0260c33ad750e72dee0",
+      "amended_sha256": "ea2c1e5b322bcfdf6d64fa41cf0ac23daa7040e6b514009d2a44e9c8b26ca295"
+    },
+    "src/ea_probe_validity/construct_report.py": {
+      "original_sha256": "a08fe915a546852e12a3c0512bd86a7a47b11c0ac52eb860ff0ee917e577a8e7",
+      "amended_sha256": "35f36ff3b3ee6c331c2687680fb24a5e3cc143bbb720d8c83e2ee3b4d0d2b746"
+    }
+  },
+  "retained_controls": {
+    "dense_full_pipeline_permutations": 85,
+    "dense_selection_rule": "all_85_completed_global_permutation_ids",
+    "sae_full_pipeline_permutations": 0,
+    "sae_status": "not_run_computationally_curtailed"
+  },
+  "amendment_sha256": "0c97bd8d188197cc9b9d9a308ec314c42d478cdadc699da95c572259a529975a"
+}

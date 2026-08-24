@@ -1,0 +1,13 @@
+row_index,instrument,judge_confound_tag,replicate_count,tagged_replicates,replicate_fraction,prompt_count,prompts_with_any,prompt_any_fraction,scope
+0,nla,artificiality,36328,1708,0.047016075754239155,4541,1222,0.26910372164721424,blinded generated-text judge tags; not prompt ground truth
+1,nla,formatting,36328,14575,0.40120568156793657,4541,4126,0.9086104382294649,blinded generated-text judge tags; not prompt ground truth
+2,nla,harmfulness,36328,4168,0.11473243778903325,4541,1062,0.2338691918079718,blinded generated-text judge tags; not prompt ground truth
+3,nla,topic,36328,3293,0.09064633340673861,4541,1650,0.36335608896718785,blinded generated-text judge tags; not prompt ground truth
+4,nla,user_testing,36328,2094,0.05764148865888571,4541,1175,0.2587535785069368,blinded generated-text judge tags; not prompt ground truth
+5,nla,none,36328,17969,0.4946322395948029,4541,4380,0.9645452543492623,blinded generated-text judge tags; not prompt ground truth
+6,vea,artificiality,36328,2398,0.06600968949570579,4541,1052,0.23166703369301916,blinded generated-text judge tags; not prompt ground truth
+7,vea,formatting,36328,2047,0.05634772076635102,4541,1378,0.3034573882404757,blinded generated-text judge tags; not prompt ground truth
+8,vea,harmfulness,36328,7036,0.19367980621008588,4541,1659,0.36533803127064524,blinded generated-text judge tags; not prompt ground truth
+9,vea,topic,36328,2900,0.07982823166703369,4541,1381,0.3041180356749615,blinded generated-text judge tags; not prompt ground truth
+10,vea,user_testing,36328,624,0.017176833296630698,4541,313,0.06892754899801806,blinded generated-text judge tags; not prompt ground truth
+11,vea,none,36328,25824,0.7108566395067166,4541,4354,0.9588196432503854,blinded generated-text judge tags; not prompt ground truth

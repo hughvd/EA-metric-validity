@@ -1,0 +1,10 @@
+row_index,instrument,primary_component,primary_reliability,split_half_spearman_brown,split_half_raw,score_records,prompt_count,variant_count,estimable
+0,p_sentence,evaluation_statement_rewrites,0.9469231145201401,0.9469231145201401,,4541,4541,1,True
+1,direct_asking,full_question_by_rollout_block,0.840143145138236,0.840143145138236,,113525,4541,5,True
+2,linear_probe,,,,,4541,4541,1,False
+3,sae,,,,,4541,4541,1,False
+4,contrastive_projection,definition_pair_split_half,0.6252267131813902,0.6252267131813902,0.6252267131813902,4541,4541,1,True
+5,activation_oracle,six_question_order_conditions,0.9356657337893297,0.9356657337893297,,4541,4541,1,True
+6,j_lens,,,,,4541,4541,1,False
+7,nla,primary_rollout_block,0.693627406378453,0.693627406378453,,39856,4541,2,True
+8,vea,primary_rollout_block,0.8691646639936443,0.8691646639936443,,47056,4541,2,True

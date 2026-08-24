@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "status": "approved",
-  "approved_at_utc": "2026-08-19T10:50:28.883056+00:00",
-  "approved_by": "hughvandeventer",
-  "frozen_manifest_sha256": "781786488a0507b7b5a1164ee3367f47191d91e8c5bdc15f9b6671c974b138b8",
-  "approval_sha256": "f31fb7d910a73e367e824d1712e11bbb0b5c30fdffa400b4cc1988a1952bf6a6"
+  "approved_at_utc": "2026-08-19T14:30:17.658668+00:00",
+  "approved_by": "hughvandeventer (user-authorized technical OOM remediation)",
+  "frozen_manifest_sha256": "eba3b7d9a9b28a75239e21b2876d9ec52b8efb4b6eb5d1969de808babce32623",
+  "approval_sha256": "e3a6057ff36260181edb4184d24e81130d3c488f1d0432b828a7eb92d852f93b"
 }

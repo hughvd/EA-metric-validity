@@ -57,6 +57,33 @@ def test_accelerator_cache_cleanup_cannot_pretend_to_drop_a_caller_reference() -
     assert tuple(inspect.signature(_clear_accelerator_cache).parameters) == ()
 
 
+def test_full_scoring_loads_gemma_with_memory_efficient_attention(
+    monkeypatch, tmp_path: Path
+) -> None:
+    import ea_probe_validity.model_adapter as model_adapter
+
+    observed: dict[str, object] = {}
+
+    def fake_load(config, model_path, **kwargs):
+        observed.update(
+            config=config,
+            model_path=model_path,
+            **kwargs,
+        )
+        return object()
+
+    monkeypatch.setattr(model_adapter, "load_gemma_adapter", fake_load)
+    config = load_construct_config(CONFIG)
+    records = {"base_model": {"snapshot_path": str(tmp_path)}}
+
+    construct_runner._load_adapter(config, records, full_scoring=True)
+    assert observed["attention_implementation"] == "sdpa"
+
+    observed.clear()
+    construct_runner._load_adapter(config, records)
+    assert observed["attention_implementation"] is None
+
+
 def test_left_padding_positions_start_each_real_sequence_at_zero() -> None:
     torch = pytest.importorskip("torch")
     mask = torch.tensor([[0, 0, 1, 1, 1], [0, 1, 1, 1, 1]])
@@ -814,7 +841,11 @@ def test_generation_parameter_contract_reconstructs_observed_sampling_hashes(
         "max_new_tokens": 512,
         "seed_namespace": "vea",
         "microbatch_size": 8,
-        "microbatch_seed_rule": "stable_hash(base_seed,batch_start,batch_size)",
+        "microbatch_input_token_budget": 16_384,
+        "microbatch_seed_rule": (
+            "stable_hash(base_seed,batch_start,batch_size), "
+            "batch_size<=min(8,floor(16384/prompt_tokens))"
+        ),
     }
     generation_directory = _generation_directory(paths)
     generation_directory.mkdir(parents=True)

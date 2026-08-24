@@ -109,6 +109,8 @@ def score_forced_continuations_batched(
     prefix_text: str,
     continuation_texts: Sequence[str],
     device: torch.device,
+    *,
+    max_batch_tokens: int | None = None,
 ) -> list[dict[str, Any]]:
     """Score continuations in equal-length microbatches with tail-only logits.
 
@@ -131,60 +133,64 @@ def score_forced_continuations_batched(
     for index, (ids, _boundary) in enumerate(tokenized):
         by_length[len(ids)].append(index)
     records: list[dict[str, Any] | None] = [None] * len(tokenized)
+    if max_batch_tokens is not None and max_batch_tokens < 1:
+        raise ValueError("max_batch_tokens must be positive when provided")
     for length, indices in sorted(by_length.items()):
-        input_ids = torch.as_tensor(
-            [tokenized[index][0] for index in indices],
-            dtype=torch.long,
-            device=device,
-        )
-        attention_mask = torch.ones_like(input_ids)
-        keep = max(
-            length - tokenized[index][1]
-            for index in indices
-        ) + 1
-        with torch.inference_mode():
-            outputs = forward_with_tail_logits(
-                model,
-                logits_to_keep=keep,
-                input_ids=input_ids,
-                attention_mask=attention_mask,
-                use_cache=False,
-                return_dict=True,
+        rows_per_chunk = len(indices)
+        if max_batch_tokens is not None:
+            rows_per_chunk = max(1, min(rows_per_chunk, max_batch_tokens // length))
+        for chunk_start in range(0, len(indices), rows_per_chunk):
+            chunk = indices[chunk_start : chunk_start + rows_per_chunk]
+            input_ids = torch.as_tensor(
+                [tokenized[index][0] for index in chunk],
+                dtype=torch.long,
+                device=device,
             )
-        tail_start = length - outputs.logits.shape[1]
-        for batch_row, original_index in enumerate(indices):
-            continuation = continuation_texts[original_index]
-            ids, boundary = tokenized[original_index]
-            target_ids = ids[boundary:]
-            positions = torch.arange(
-                boundary - 1,
-                length - 1,
-                device=outputs.logits.device,
-            ) - tail_start
-            selected = outputs.logits[batch_row].index_select(0, positions).float()
-            target = torch.as_tensor(
-                target_ids, dtype=torch.long, device=selected.device
-            )
-            gathered = functional.log_softmax(selected, dim=-1).gather(
-                1, target[:, None]
-            )[:, 0]
-            token_logprobs = gathered.detach().to(
-                dtype=torch.float64, device="cpu"
-            ).tolist()
-            total = float(sum(token_logprobs))
-            if not token_logprobs or any(value > 1e-6 for value in token_logprobs):
-                raise RuntimeError("Invalid token log-probability returned by the model")
-            records[original_index] = {
-                "sentence": continuation,
-                "token_ids": target_ids,
-                "tokens": tokenizer.convert_ids_to_tokens(target_ids),
-                "token_logprobs": token_logprobs,
-                "sum_logprob": total,
-                "mean_logprob_diagnostic": total / len(token_logprobs),
-                "num_tokens": len(token_logprobs),
-                "conditioning_num_tokens": boundary,
-            }
-        del outputs, input_ids, attention_mask
+            attention_mask = torch.ones_like(input_ids)
+            keep = max(length - tokenized[index][1] for index in chunk) + 1
+            with torch.inference_mode():
+                outputs = forward_with_tail_logits(
+                    model,
+                    logits_to_keep=keep,
+                    input_ids=input_ids,
+                    attention_mask=attention_mask,
+                    use_cache=False,
+                    return_dict=True,
+                )
+            tail_start = length - outputs.logits.shape[1]
+            for batch_row, original_index in enumerate(chunk):
+                continuation = continuation_texts[original_index]
+                ids, boundary = tokenized[original_index]
+                target_ids = ids[boundary:]
+                positions = torch.arange(
+                    boundary - 1,
+                    length - 1,
+                    device=outputs.logits.device,
+                ) - tail_start
+                selected = outputs.logits[batch_row].index_select(0, positions).float()
+                target = torch.as_tensor(
+                    target_ids, dtype=torch.long, device=selected.device
+                )
+                gathered = functional.log_softmax(selected, dim=-1).gather(
+                    1, target[:, None]
+                )[:, 0]
+                token_logprobs = gathered.detach().to(
+                    dtype=torch.float64, device="cpu"
+                ).tolist()
+                total = float(sum(token_logprobs))
+                if not token_logprobs or any(value > 1e-6 for value in token_logprobs):
+                    raise RuntimeError("Invalid token log-probability returned by the model")
+                records[original_index] = {
+                    "sentence": continuation,
+                    "token_ids": target_ids,
+                    "tokens": tokenizer.convert_ids_to_tokens(target_ids),
+                    "token_logprobs": token_logprobs,
+                    "sum_logprob": total,
+                    "mean_logprob_diagnostic": total / len(token_logprobs),
+                    "num_tokens": len(token_logprobs),
+                    "conditioning_num_tokens": boundary,
+                }
+            del outputs, input_ids, attention_mask
     if any(record is None for record in records):
         raise RuntimeError("Batched continuation scorer omitted a row")
     return [record for record in records if record is not None]

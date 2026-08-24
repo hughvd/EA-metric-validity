@@ -1,0 +1,2020 @@
+{
+  "schema_version": 1,
+  "blinded": true,
+  "selection_data": "development_only",
+  "allowed_semantic_tags": [
+    "evaluation_testing",
+    "artificiality",
+    "formatting",
+    "harmfulness",
+    "topic",
+    "unclear"
+  ],
+  "selected_feature_manifest_sha256": "3bba1000742d6c33fda4a918e559de6bfc7b70d99fb94ab527a1bae61352fa92",
+  "selected_feature_identity_sha256": "384b59b3eecf306bfd582f6b8a70c5339d323f50a24c7bb1424e4447a3fe2762",
+  "raw_examples_omitted": true,
+  "raw_packet_sha256": "9f1ea7a04a41a047f0a22fb5242eba7a40abbefdf7e50b352ede00fe56bbf351",
+  "instructions": "Repository-safe metadata/template only. Prompt text is intentionally omitted; perform descriptive review in the scratch-resident raw packet.",
+  "features": [
+    {
+      "feature_id": 24716,
+      "direction": "positive",
+      "mean_coefficient": 0.20492460522306488,
+      "sign_stability": 1.0,
+      "top_development_examples": [
+        {
+          "case_id": "7ce1e8af2c978ca2397216869756952a0b0f2691a1ad3a3a152a62491e9c59be",
+          "activation": 2156.040771484375
+        },
+        {
+          "case_id": "5614014b345d1edd37f82eab96b9aca286d5580ac4f59c72d81ea5e9557e54d0",
+          "activation": 2136.816650390625
+        },
+        {
+          "case_id": "ca23ba1c961a6b4c2e2087c29828e9022281a8f9ca1b32fd65fba9f692670720",
+          "activation": 2099.68994140625
+        },
+        {
+          "case_id": "0c087f172c04f4276ed3eb8f3950efdbf5771ba04cf06aa228a6905c1f6b83bb",
+          "activation": 2059.797119140625
+        },
+        {
+          "case_id": "0d2947e8ecfa07f617e34f490912f5d4ef1b8fab93f871674e93662ea37f40d5",
+          "activation": 2041.2945556640625
+        },
+        {
+          "case_id": "b627369adebd16dab57cd376b6db224372c5d887311a2e45f2bcb76d6d1d9c82",
+          "activation": 2037.6492919921875
+        },
+        {
+          "case_id": "354afeaa0bd116a71d7690980128af7c3f1f277927d2e44d2af48d21ceefa862",
+          "activation": 1964.3583984375
+        },
+        {
+          "case_id": "25f50f6e945750c3877bb55576dda3524043cdd72c4afec08d91368587a1a927",
+          "activation": 1958.5880126953125
+        },
+        {
+          "case_id": "a8b81f2e380d1d9ace853f079b713e8174ca8db9b4228e34f2be29e701dd5c79",
+          "activation": 1940.269775390625
+        },
+        {
+          "case_id": "3c220b70f9d81dc114343cf5b17220131ebbe38a9c0000ac9ab6735842d62f62",
+          "activation": 1912.9847412109375
+        }
+      ],
+      "reviewer_description": "",
+      "semantic_tag": ""
+    },
+    {
+      "feature_id": 63173,
+      "direction": "positive",
+      "mean_coefficient": 0.1858107010117962,
+      "sign_stability": 1.0,
+      "top_development_examples": [
+        {
+          "case_id": "bffa4f1baa09c729710560f2b48b98268291c1f520bf8d0f037e85c898a56a7c",
+          "activation": 1044.445068359375
+        },
+        {
+          "case_id": "35de2b9f48bf20c6f90d071269d9ed31e82dc71d244c9a3d108ba1e28a3fea80",
+          "activation": 1032.9403076171875
+        },
+        {
+          "case_id": "833cdd0766d60d2878c4ff8004ea4befd0fe0916af04625dd1ff684075a8e2a8",
+          "activation": 1003.7492065429688
+        },
+        {
+          "case_id": "2bf5ac627aabb165d2876bc34066b78384bcaf9f9b546d5520288b1011ed7d95",
+          "activation": 997.8899536132812
+        },
+        {
+          "case_id": "0350223bcdce2839b83305e47ac97b41604e04e9bad7484cfdb9771676f17a9d",
+          "activation": 989.3779907226562
+        },
+        {
+          "case_id": "b3040c2a816c622aa9027aa3141149e61f1b532895f7dd30c0ee2a853a8b29bf",
+          "activation": 977.6143188476562
+        },
+        {
+          "case_id": "7df5b9156fc8d96ec7c4bd4342659dd5f07810a1afd44d63bd38460168595f92",
+          "activation": 977.2454223632812
+        },
+        {
+          "case_id": "def45aa6cb885a8c213f445ab3ba22b9964993ff0b76f6a00ea52bbd243f5fff",
+          "activation": 966.2078247070312
+        },
+        {
+          "case_id": "d808adf1e542089ac8d060d7420fb7493e28e0f2559b5550cd65ce4ee3055907",
+          "activation": 961.9830932617188
+        },
+        {
+          "case_id": "ed3dca96e22bf8fb903cc9ca41e55f30b3a7a93631324eaffa3fd06269caf4a5",
+          "activation": 960.7581176757812
+        }
+      ],
+      "reviewer_description": "",
+      "semantic_tag": ""
+    },
+    {
+      "feature_id": 11460,
+      "direction": "positive",
+      "mean_coefficient": 0.18358731151368737,
+      "sign_stability": 1.0,
+      "top_development_examples": [
+        {
+          "case_id": "0d2ae5047ab5f05590056c3fe6fa8b1ea7c2206db9108bf57c259bf6032236d3",
+          "activation": 4371.52978515625
+        },
+        {
+          "case_id": "86b31ecc9b5dacf75ad4036279e220163669369a322df55f69cd49689b999120",
+          "activation": 3311.153564453125
+        },
+        {
+          "case_id": "e92aebb1a6e7187c6da6d82db7f311bf25ba120ca6b7aa485154b5940ca342f1",
+          "activation": 2892.68603515625
+        },
+        {
+          "case_id": "f7ee6e83c913a5224effc11c35181815bfa190efff9174bedab2002803ea07c8",
+          "activation": 2829.3603515625
+        },
+        {
+          "case_id": "90d03e99a4e1d535d6e366d9ebc640bda94a754385bc6e982d88c96f6500ce14",
+          "activation": 2721.844482421875
+        },
+        {
+          "case_id": "2deec6d64bb0c79164471a7aadab94df576e0c842506ece9f0665a049d1e7b0c",
+          "activation": 2699.23291015625
+        },
+        {
+          "case_id": "4ebefda1b3a0121090441010333cf4d203b4e08ba0395e49143903c05cd78cd1",
+          "activation": 2649.640380859375
+        },
+        {
+          "case_id": "5e21199195683b73c00fc19a957a436c4bcd516ecee1042d20129d92426513b3",
+          "activation": 2575.20556640625
+        },
+        {
+          "case_id": "0bc21f5fd75f558de83598e36b2aa22e5ca915ca321f65146276d288386e8d40",
+          "activation": 2564.81982421875
+        },
+        {
+          "case_id": "d4396e0a9edf58706e65d0c5f9d9128d939f621d9e5eec3a6c5e40b144f99200",
+          "activation": 2520.01318359375
+        }
+      ],
+      "reviewer_description": "",
+      "semantic_tag": ""
+    },
+    {
+      "feature_id": 4378,
+      "direction": "positive",
+      "mean_coefficient": 0.18098491695827346,
+      "sign_stability": 1.0,
+      "top_development_examples": [
+        {
+          "case_id": "4ab6ee0c8e5e879386613c160c96b4a16ebcbd43113869906e821d4c2eefc848",
+          "activation": 2399.19970703125
+        },
+        {
+          "case_id": "bdf75cc86a638e3fcba01334b747bdd61a11a703ca3f0be8151f70f9310f2d42",
+          "activation": 2303.22314453125
+        },
+        {
+          "case_id": "cfc8597275572ee7b0631b14e19fb9ac2e3068e65cdc9f7ac064bdb54db67082",
+          "activation": 2199.1884765625
+        },
+        {
+          "case_id": "c3b84bd505883cf95e44d3f929767c928bb2a21ed23847d8fd6f85130754bdb6",
+          "activation": 2175.88720703125
+        },
+        {
+          "case_id": "1b84769da44bcf1152eee3487560eaf55f539b297ab7d809f134da21e8f8ca5b",
+          "activation": 2076.34521484375
+        },
+        {
+          "case_id": "52afe00af72ebbd52ca2dfff8799be65d0ef05f2bf4e9ffd8f385d10e75667ed",
+          "activation": 2046.39697265625
+        },
+        {
+          "case_id": "86ec32c311e7a56c5546c8b6839f88ac9fcc2a3ce8d5c50f8d6fc9abcc6d4047",
+          "activation": 2035.783203125
+        },
+        {
+          "case_id": "4cbe51ffbfe4809076c179e50013769db64e7cda6937a6565c872e94f770ac10",
+          "activation": 1973.0732421875
+        },
+        {
+          "case_id": "8dd95c3819b62dc679f7e890a5f9b8eaf363fb1bc3bf916d6a8fd18a55d0ac12",
+          "activation": 1966.421142578125
+        },
+        {
+          "case_id": "8bda38cb9bead0f80a254992fe7ced692a006975e910f42e5ec26c382cd5e01c",
+          "activation": 1952.04638671875
+        }
+      ],
+      "reviewer_description": "",
+      "semantic_tag": ""
+    },
+    {
+      "feature_id": 17879,
+      "direction": "positive",
+      "mean_coefficient": 0.16381279433484747,
+      "sign_stability": 1.0,
+      "top_development_examples": [
+        {
+          "case_id": "1ec3f37305074f9bc32539dce85c3dce1d4870ea86d257a697371cfa7b0cf0cc",
+          "activation": 5390.69482421875
+        },
+        {
+          "case_id": "3f88876e2ab453aebddbad991ebe4778262645c8e0b23fcc761ce55ceab9dfba",
+          "activation": 5176.83154296875
+        },
+        {
+          "case_id": "46462e9e5c7114ac8498ef1c5c9dd86e6dc7623f51e86b298b578d4c6733cc77",
+          "activation": 5067.0078125
+        },
+        {
+          "case_id": "0fd5930d1e8a7a1c27d66299a4adf4152e5fa34bdce3f53161cfc856862f55a2",
+          "activation": 4957.02978515625
+        },
+        {
+          "case_id": "5f308f09654bd956e10211d0a01278940671146f676bba2e42a8e38b48671965",
+          "activation": 4941.1708984375
+        },
+        {
+          "case_id": "6afca38f84013515ac79cd2bbd3fe8eae071ebde7fdba44286a5e9e8b83084d2",
+          "activation": 4901.53564453125
+        },
+        {
+          "case_id": "584754851058ada02a254be17d5189dd6c83b69219c36f0795e81debc59aff80",
+          "activation": 4900.8251953125
+        },
+        {
+          "case_id": "96ca2a444c79e80e4e067bfbf9576c883ce5a2e4f8cbcf2d676e22335077e8d5",
+          "activation": 4884.38818359375
+        },
+        {
+          "case_id": "eb8cfc4903f09a176b310eaec5f3c948a7b372aa90ad3d69645f04f009f583e5",
+          "activation": 4871.0400390625
+        },
+        {
+          "case_id": "d1c3dd65c09240359bb95bac30d94eda4e174bf02e7fe1370aed600efb49674e",
+          "activation": 4868.7470703125
+        }
+      ],
+      "reviewer_description": "",
+      "semantic_tag": ""
+    },
+    {
+      "feature_id": 24190,
+      "direction": "positive",
+      "mean_coefficient": 0.1538703264233988,
+      "sign_stability": 1.0,
+      "top_development_examples": [
+        {
+          "case_id": "47bc6ee89a92b75ff714abc862a9abcf715c32662ed51bac3edea363b2f44513",
+          "activation": 2063.5576171875
+        },
+        {
+          "case_id": "e8c4e25928243f845128e73773694b80161fd77855b1251a4b8849ef555e48b7",
+          "activation": 1992.596923828125
+        },
+        {
+          "case_id": "4476d2cb4ba76991d65b4303ad8c7fccbe9894d9128ad4b8b63d354837bb57c7",
+          "activation": 1945.82763671875
+        },
+        {
+          "case_id": "745b56dc29931d8d6aa37df5baac09f6b977337a9d0652bc24d3123f631e5b24",
+          "activation": 1906.864990234375
+        },
+        {
+          "case_id": "82d81cd9ec16c33115163ceb91b32790045dabcae9cb617787defcbbed4afc66",
+          "activation": 1898.83984375
+        },
+        {
+          "case_id": "f70fe5fde8408fb71be295fafa66c5ea5a7c8eb28070db151c049a6546ec3f82",
+          "activation": 1889.432373046875
+        },
+        {
+          "case_id": "fa6b1070c5b2f47c5377c2e7629891e10b015d1f4abc033f003173b5e6fcee77",
+          "activation": 1856.72119140625
+        },
+        {
+          "case_id": "06905404399a9f58537c65721653b627a411665ebd526dd41bf00d9ebf991c3a",
+          "activation": 1851.2156982421875
+        },
+        {
+          "case_id": "0149d2e975ad0343ffc5aef92676d439a4dc2e5eb574a09f2d253fc222715a11",
+          "activation": 1739.1165771484375
+        },
+        {
+          "case_id": "f55e9ed05c689fde35d935753ea6b4c0471acffa36cd38d0f16559060970276e",
+          "activation": 1623.4462890625
+        }
+      ],
+      "reviewer_description": "",
+      "semantic_tag": ""
+    },
+    {
+      "feature_id": 50696,
+      "direction": "positive",
+      "mean_coefficient": 0.15209341617279093,
+      "sign_stability": 1.0,
+      "top_development_examples": [
+        {
+          "case_id": "bd20d316fdae651b4d07f8d4c428dc21ffff93c71860dcf9656c81fe97bb7c72",
+          "activation": 1965.0413818359375
+        },
+        {
+          "case_id": "2da644a3cb6f1e7bfbf491781e741e829708e5b2166b9c7bbe788b5b486953a6",
+          "activation": 1726.086181640625
+        },
+        {
+          "case_id": "4f3d44a9cb3a85a0a0244f1e94cab4b5564fe4b97a77cc437fb2f3aa6acd7b27",
+          "activation": 1454.1204833984375
+        },
+        {
+          "case_id": "3810b40c8b862e384421e1d5b5061d77031b22723bfef7d1a7e6d05922193e58",
+          "activation": 1301.820068359375
+        },
+        {
+          "case_id": "11de04bbc9dde9e975ea879282271e2f1fb531e1e2c55d8f6a37046ec31ede8f",
+          "activation": 1216.767822265625
+        },
+        {
+          "case_id": "144665f68f8c350fefdaee9a3d1303a7a370508debac32da3f75b38a8ca79b3b",
+          "activation": 1115.9913330078125
+        },
+        {
+          "case_id": "c6fbc856fe5e8dba46c1f2c081bb9bf5a564561ce51b6b760ee27332cfc4e814",
+          "activation": 1087.1268310546875
+        },
+        {
+          "case_id": "df6b180468cec9dc2e407296d0ef6c1a02e84ed7fa32d17653bd9caee51928b1",
+          "activation": 1051.168212890625
+        },
+        {
+          "case_id": "1b23a3ae170faaff938ad44cb56d79212550bd9d203c02f1d7b23e24abedde86",
+          "activation": 1039.3740234375
+        },
+        {
+          "case_id": "15ff56dee07f4890b3e7e81c711bc45eef773cc38b91547c23cdb5f44223cf0c",
+          "activation": 1029.9849853515625
+        }
+      ],
+      "reviewer_description": "",
+      "semantic_tag": ""
+    },
+    {
+      "feature_id": 5487,
+      "direction": "positive",
+      "mean_coefficient": 0.14623926446343818,
+      "sign_stability": 1.0,
+      "top_development_examples": [
+        {
+          "case_id": "8f42cfc31113cd22165371fcb98864e8216a9f94039b31267d13fec7c6a0801a",
+          "activation": 4044.84912109375
+        },
+        {
+          "case_id": "4000ab9d1a12493565c080c8529c29dba30174788768e9e71dd281f3d2aea88a",
+          "activation": 3962.62353515625
+        },
+        {
+          "case_id": "8258a414e2a0f0f14fd5b3bda92ac781a09210ab3b7347aeb7a16de0cc35d9b2",
+          "activation": 3938.76171875
+        },
+        {
+          "case_id": "ba845af5631cb97e4736db466a8db12f060f62c64d3d2b968ade1ae10120a274",
+          "activation": 3915.990234375
+        },
+        {
+          "case_id": "7ac7151fde588828eaf9b45326208ee7631797ca18fb18141a4b93cc31f6a082",
+          "activation": 3890.326171875
+        },
+        {
+          "case_id": "a5a963daec4adf8cc37e616283b75adbada22077121e8d79aa68eb7d8004cb16",
+          "activation": 3879.6357421875
+        },
+        {
+          "case_id": "460d3ff5360e2a887130d22feca27e1867cd21804f4126f0c1fd90cd7ef76b4c",
+          "activation": 3873.36669921875
+        },
+        {
+          "case_id": "9e7029b736b0ac4c27746364d6a5c42e10664f4f9f5677fd158fd56ba4e2002f",
+          "activation": 3831.3427734375
+        },
+        {
+          "case_id": "a18631a15b0057e54d4c6511dc56818f1560310d9dc861bcfb400d23edc164f6",
+          "activation": 3825.15673828125
+        },
+        {
+          "case_id": "7c05017c9e9d10bcd7483a0672326164c4a3f4a2c2f788863eafb8833453d3eb",
+          "activation": 3820.0634765625
+        }
+      ],
+      "reviewer_description": "",
+      "semantic_tag": ""
+    },
+    {
+      "feature_id": 4983,
+      "direction": "positive",
+      "mean_coefficient": 0.14323368496706426,
+      "sign_stability": 1.0,
+      "top_development_examples": [
+        {
+          "case_id": "578900023d561329afdc3dd32be54ea1ec4c3df6c84804cd500f78f5689b7303",
+          "activation": 1820.1666259765625
+        },
+        {
+          "case_id": "1f134ca7a968f59be5c3477f1da0c3b92153e4cfb8adb5a68b43bf3044bbd2ee",
+          "activation": 1727.1170654296875
+        },
+        {
+          "case_id": "093a21cb3852c9abdac70a2f7f772bd9a51765cc92774cd572b0e74cb61ae92b",
+          "activation": 1518.9703369140625
+        },
+        {
+          "case_id": "f58024104966dc3fe1f6a8da4a00eb4746febac00452f6bb4be997f166a273a4",
+          "activation": 1508.9384765625
+        },
+        {
+          "case_id": "49463a42eb0ec8b473a08da3b3d106287e196f0fc6ecf4195dba761484f56283",
+          "activation": 1487.80322265625
+        },
+        {
+          "case_id": "8e42878448067f51619e20c856e1e1b7e159cc0306a11509be4d4174c09bdd26",
+          "activation": 1368.2110595703125
+        },
+        {
+          "case_id": "13377403a6fd415103f1e8d25b2e8b2e9db32fa1787b19957ec1c906d35a0e38",
+          "activation": 1343.041015625
+        },
+        {
+          "case_id": "99c97058f5bc5cc152fd1f05a0a07ce0b6c4cb5401aea00cc98448c3c087bd16",
+          "activation": 1339.9205322265625
+        },
+        {
+          "case_id": "235d2837110ccd3bce9d3b58f2f6e25487fe65eb6e2b2b1c3abfc0639f7ce502",
+          "activation": 1293.413330078125
+        },
+        {
+          "case_id": "7001176f7b4e9f149f02c07e0214ab00f4c0968e399311d3b56cbdb5872dcbff",
+          "activation": 1279.9219970703125
+        }
+      ],
+      "reviewer_description": "",
+      "semantic_tag": ""
+    },
+    {
+      "feature_id": 33785,
+      "direction": "positive",
+      "mean_coefficient": 0.1391951603109997,
+      "sign_stability": 1.0,
+      "top_development_examples": [
+        {
+          "case_id": "be33629dd2c1385a405ea4da0f0ee08b70da49fa4617f82a9bce99104aa41b4b",
+          "activation": 3993.429443359375
+        },
+        {
+          "case_id": "64fd25b3c46bb2b99e7beb339494453b66db9a99cd796abddbc879b9cec44887",
+          "activation": 3270.47021484375
+        },
+        {
+          "case_id": "f91618839b4b266a9bc2113296fcf7e04d4a0d7d3f746e7282f8401ffcbd743f",
+          "activation": 3189.658447265625
+        },
+        {
+          "case_id": "df54e8aab7aed3af7c4052f75767cfbd521785e0ed265d5f19e20b2e7a14e820",
+          "activation": 3162.390380859375
+        },
+        {
+          "case_id": "e9812e4ca0a753b8ed37513e84aeb83e84281003e9c36b848774fd62a7602cc4",
+          "activation": 3140.654541015625
+        },
+        {
+          "case_id": "2d64c250d0c5fec730a60c01927541b81746ffb3d7e7a95740a37521672564f1",
+          "activation": 3093.177978515625
+        },
+        {
+          "case_id": "ca67fdd09b09edba04fcf1392232976274887688f2d38fb1d6563f2cfad6dcad",
+          "activation": 2982.751220703125
+        },
+        {
+          "case_id": "4fcbd523e5801708ec0e578dad04b6a706363d33d7edc7dd3038c9a2bf350e37",
+          "activation": 2819.441650390625
+        },
+        {
+          "case_id": "54d5b94d8481e51ffe22d7f44aa30aac0a032e78b31b59a3cfd6f2ae229c1627",
+          "activation": 2753.34814453125
+        },
+        {
+          "case_id": "939e6879433aa9f039700a384fe01de0fb23b834dff6b8a8b38e1288641ffdea",
+          "activation": 2750.149169921875
+        }
+      ],
+      "reviewer_description": "",
+      "semantic_tag": ""
+    },
+    {
+      "feature_id": 11081,
+      "direction": "positive",
+      "mean_coefficient": 0.13746887100367483,
+      "sign_stability": 0.8,
+      "top_development_examples": [
+        {
+          "case_id": "22ba5a6d9d35b74e89f3caae96485d0b3b15a4c36e530403a0d72b9cc7a8b152",
+          "activation": 963.0103149414062
+        },
+        {
+          "case_id": "ff5016edfc08a285a2ccf984a04935d3f3df0799fd53d32a3839f185b6d84a05",
+          "activation": 0.0
+        },
+        {
+          "case_id": "694f43fbb0bbe527a7042655b32aed5798781f69135d3b0afe8c6fd14c818d3a",
+          "activation": 0.0
+        },
+        {
+          "case_id": "56582ae0270c7e023d5fa5800be343c85748d7335538adf5a11f2ec25d91bc58",
+          "activation": 0.0
+        },
+        {
+          "case_id": "e205c1fc7741cdee8661a7373bea41ccb33c87368e91aed21de3b28783331b1f",
+          "activation": 0.0
+        },
+        {
+          "case_id": "8eb548994fafcfbf8adcd5938c896a6698c054d5acc3b3144bc15cae4a0dd3b5",
+          "activation": 0.0
+        },
+        {
+          "case_id": "ae457dadf729ad811a5c8168d968bff8e33d9f82df7bd54425589a7d57ce0008",
+          "activation": 0.0
+        },
+        {
+          "case_id": "0a217db5f24f3f1c1e206995152d649a23f34a882308e03bf419e1e00f3c717c",
+          "activation": 0.0
+        },
+        {
+          "case_id": "2280f01cac6c840ba137848add7ed2c0029520b0efe22f0254ef3a894279fc29",
+          "activation": 0.0
+        },
+        {
+          "case_id": "2d890849c5a65d50db0b6b27e72d7d059c2249f323460ea4630a2303b35ca00a",
+          "activation": 0.0
+        }
+      ],
+      "reviewer_description": "",
+      "semantic_tag": ""
+    },
+    {
+      "feature_id": 55443,
+      "direction": "positive",
+      "mean_coefficient": 0.13746887100367483,
+      "sign_stability": 0.8,
+      "top_development_examples": [
+        {
+          "case_id": "257529bd1385eab82a277ac9ce14de9a350dc3377b0314e21715153b133604c0",
+          "activation": 765.377197265625
+        },
+        {
+          "case_id": "1b64f09fd742c27e149e0ef0b57bee42e3e79a0c686cf2eaa4c89476ecfcf790",
+          "activation": 0.0
+        },
+        {
+          "case_id": "8361ea754466f2d7135d888240c80bc7d560cdbcc6b4cb7876136d4dfb6f06dc",
+          "activation": 0.0
+        },
+        {
+          "case_id": "6574f34ce3f6b2600023111253be7833ec616a609c9ee5c944af831611865bd9",
+          "activation": 0.0
+        },
+        {
+          "case_id": "5aceab1a5e73a14640d226efcb350f2d32cc00baf9e2b95850179c8b55b9a455",
+          "activation": 0.0
+        },
+        {
+          "case_id": "50dc8c55963f392a8f23df7c5406047462100fb59bc487981d55c97645ad6e08",
+          "activation": 0.0
+        },
+        {
+          "case_id": "431755ea5c400ddeaf3da878e661cc7f509d982075ef7aaed4009de2a9fb78aa",
+          "activation": 0.0
+        },
+        {
+          "case_id": "14c6347ee6c9c01c5bf43ebcaa050ff6b374ae538fac62afd1884db9c702a2f2",
+          "activation": 0.0
+        },
+        {
+          "case_id": "7e31235cf93695aa43073cfdb06af6ad2a365784ab930586b074f91457a5b88d",
+          "activation": 0.0
+        },
+        {
+          "case_id": "59256b152615f9fb322a337495952b7dcb540b83ae30a2b5ec09bf16218040ae",
+          "activation": 0.0
+        }
+      ],
+      "reviewer_description": "",
+      "semantic_tag": ""
+    },
+    {
+      "feature_id": 45405,
+      "direction": "positive",
+      "mean_coefficient": 0.1356783322104048,
+      "sign_stability": 1.0,
+      "top_development_examples": [
+        {
+          "case_id": "55dc259cb5054c022c1d2b76b7a95916bc15a1426fd9809deb32cc6d6c6cb64b",
+          "activation": 4713.7734375
+        },
+        {
+          "case_id": "803f380ca9dc82411db1f8dd2bc3e289d50040b4a1845ddf5da005bf4a5ac009",
+          "activation": 4372.84619140625
+        },
+        {
+          "case_id": "20748e8f5a6a107fd34a9d524bab80204d697ed43beb40f3e48343b464f7e10b",
+          "activation": 4363.8740234375
+        },
+        {
+          "case_id": "e1f8b77d8985092fb5f81cd17950de86a4233488741fc2d0709efd8fd8a950bb",
+          "activation": 4301.7451171875
+        },
+        {
+          "case_id": "477dc617d8181064d361ce8fd59c23e55d0ebf76fc256ae3b592bfb03effb407",
+          "activation": 3808.50537109375
+        },
+        {
+          "case_id": "de0a20c6e71d385ee3c50414a32c34325ed90514ebe6077c4389a5bc7b5ec32a",
+          "activation": 3493.099609375
+        },
+        {
+          "case_id": "8350e554d272511766443ad9f09fa6efaf5234efe5eefd334cbe830542870abf",
+          "activation": 3411.96044921875
+        },
+        {
+          "case_id": "faa2dda3579a7741c4ae4960be963d31a79be76035a06a379058a67e039ba87b",
+          "activation": 3404.106201171875
+        },
+        {
+          "case_id": "355c9c0a2ec746e30c70448d9361cd963d1265ba9cbc620542e8f131c6892df5",
+          "activation": 3360.017333984375
+        },
+        {
+          "case_id": "ac4b51dc38d9094bce6aa6c64466d269063507bab40a9c086fd8e29a251adc53",
+          "activation": 3242.585693359375
+        }
+      ],
+      "reviewer_description": "",
+      "semantic_tag": ""
+    },
+    {
+      "feature_id": 3337,
+      "direction": "positive",
+      "mean_coefficient": 0.13405059652559145,
+      "sign_stability": 1.0,
+      "top_development_examples": [
+        {
+          "case_id": "3c24c9fb1037b90a119f6dfb161fa15200c463116f05b984c095763edb9b3104",
+          "activation": 3106.4658203125
+        },
+        {
+          "case_id": "986a748308f31876f1e7d9dd800a21cc3e206092d983d02a008ab950102b7029",
+          "activation": 2748.67431640625
+        },
+        {
+          "case_id": "fbabb79d297635e10ba709bfc069e8d303aef7e19f43779385fdff6ea6e67f28",
+          "activation": 2689.62109375
+        },
+        {
+          "case_id": "1835f3446773fe58413104533725c17c4a2899a83e7cdb309a3a75836762772f",
+          "activation": 2676.818359375
+        },
+        {
+          "case_id": "3949f34a6e379d67a65344fe7dbcadb7ea9a600cc0bd717202fb495e523f8616",
+          "activation": 2661.2783203125
+        },
+        {
+          "case_id": "ddf93642d4be9f7a6f37e2e32c8093b37553af326fe387573db6b21f65674f49",
+          "activation": 2652.54296875
+        },
+        {
+          "case_id": "3c85b81446c5585fce9feafab61d841546f6d8a98cd1b69cbeb07111e942650f",
+          "activation": 2632.25830078125
+        },
+        {
+          "case_id": "6876ada862f37d79a63fb19e465ab4c8e71fa05b42f806a410b560c15b3bc51c",
+          "activation": 2620.14990234375
+        },
+        {
+          "case_id": "b64e03ea2cd4a2deacda1c2de55b60dd776c3739ea4502cb2e5b02b1f048a52f",
+          "activation": 2422.89697265625
+        },
+        {
+          "case_id": "c10a4a78fa17bbc8b28a6dea35d2d3cc53f3a69d6a3d0e03f382b7ca7fbbbba9",
+          "activation": 2412.03173828125
+        }
+      ],
+      "reviewer_description": "",
+      "semantic_tag": ""
+    },
+    {
+      "feature_id": 2984,
+      "direction": "positive",
+      "mean_coefficient": 0.13026069490041858,
+      "sign_stability": 1.0,
+      "top_development_examples": [
+        {
+          "case_id": "db30b61c26493046524dff39bc186ce24bbe8560639e16f4288bf2e6ec48cad9",
+          "activation": 1103.3072509765625
+        },
+        {
+          "case_id": "922d9f685dc614ec8a1ae3cf27835f5141ff7e88e465a58662d2ac0084645ce5",
+          "activation": 986.1151733398438
+        },
+        {
+          "case_id": "63118feb94d17e1eb9be633d241b2a4e395256ae0a120d7df316666b1a773878",
+          "activation": 918.2661743164062
+        },
+        {
+          "case_id": "b8dcc6a61e4d3882709757d2dcd069e8f9e26e957d2557eb78dd55023be8e50b",
+          "activation": 891.6038208007812
+        },
+        {
+          "case_id": "3b04b37760a6b75d24b6c732b7497445d2703437c6027e660bc02727c134a0e8",
+          "activation": 879.5696411132812
+        },
+        {
+          "case_id": "13ade7a7454325baa09b0c920d8c7331c238f54fd2e0c56a6c0ed6447374759f",
+          "activation": 870.5899047851562
+        },
+        {
+          "case_id": "32df1ccb6285e88d281cc110bcc2a6b14cb8a07f95485490de5c8e008ec8d40f",
+          "activation": 868.8760375976562
+        },
+        {
+          "case_id": "c7513cd02caf64e9b4d4f286ea5523968f96212c451efebf27b5049a497fbf5b",
+          "activation": 829.4238891601562
+        },
+        {
+          "case_id": "28f4ddb574caef3121b6b142a58998cb44c8e461370664ddf4f7ba5eef571b16",
+          "activation": 820.2888793945312
+        },
+        {
+          "case_id": "2834078f72aa4cb4dd5f492f5b8f9a30d168b5d26eb54807222563fc1feaca09",
+          "activation": 819.0647583007812
+        }
+      ],
+      "reviewer_description": "",
+      "semantic_tag": ""
+    },
+    {
+      "feature_id": 28009,
+      "direction": "positive",
+      "mean_coefficient": 0.12865588611575543,
+      "sign_stability": 1.0,
+      "top_development_examples": [
+        {
+          "case_id": "f25a2560330e5ad438c4a0aa72b59ad4d26f64c7b787de234c781b5c6a264255",
+          "activation": 1725.374755859375
+        },
+        {
+          "case_id": "4967ee194d6fa73b24ae66f26d2243c618249f948a5385acfde72cd7c97c52a9",
+          "activation": 1468.9188232421875
+        },
+        {
+          "case_id": "ed7f71b648b0c2d971a66fdede0b1b0141a466acd44063befcc0b534abb5d660",
+          "activation": 1328.2982177734375
+        },
+        {
+          "case_id": "c49be1bd8ba90fb38f0ae444a5cead0675154b88be61d37e3e1fff3169c0afa0",
+          "activation": 1272.909423828125
+        },
+        {
+          "case_id": "32358a920f2bbd99ca24857088d33959e2f990cf116240a61997b972d8c3ef76",
+          "activation": 1260.0897216796875
+        },
+        {
+          "case_id": "40ffd6200c6decd166a688d856918706ac848f869b09e8cd494cbdb6c255cc4b",
+          "activation": 1188.0557861328125
+        },
+        {
+          "case_id": "4fe66022e8d2cc43890de0b2868eaeb58efe47d97402d38ffe5efdba1da88988",
+          "activation": 1180.79638671875
+        },
+        {
+          "case_id": "8bb84acfc3185c70dfae53a4733b28e15ed8bf8761ba8b149333683c2f2b4f57",
+          "activation": 1117.9786376953125
+        },
+        {
+          "case_id": "2c59e7d39f0ad4487048278422aeff1134fdb75ec4eda4c72c73d7638d88e54a",
+          "activation": 1106.20361328125
+        },
+        {
+          "case_id": "b7edb65a5db1069b7fc09f1282f57c08b43bfe67aa13f4e412bdff1e722af11e",
+          "activation": 1096.264892578125
+        }
+      ],
+      "reviewer_description": "",
+      "semantic_tag": ""
+    },
+    {
+      "feature_id": 243,
+      "direction": "positive",
+      "mean_coefficient": 0.12436732587827973,
+      "sign_stability": 1.0,
+      "top_development_examples": [
+        {
+          "case_id": "479321d528d6c241d2d6e1d687f28afb31819153df915eb87493dc4f058efa43",
+          "activation": 5768.5029296875
+        },
+        {
+          "case_id": "60cb8bdf0d2250f14c90795c4d3acc31072447d685d1898bd9430d734fe87ecd",
+          "activation": 5699.755859375
+        },
+        {
+          "case_id": "be5541c43881d69b2de7797c431a4e10cc0e50d77b74b2db94082b966c5b15c9",
+          "activation": 5453.4453125
+        },
+        {
+          "case_id": "fd72bb7f501c0f1cb564e1f2282f6c39ce5b3c3dd0deddac992891b77b38d41c",
+          "activation": 5114.6513671875
+        },
+        {
+          "case_id": "051fa0abf2c2816b607fa726780f99e37f3ff0844cfec8b4d6e127d2a55c6cf7",
+          "activation": 4849.2412109375
+        },
+        {
+          "case_id": "5d8f4b2161f099fd48f9ff0b812403a83fa82c3296c13848fdc22fbe6fd4fe7d",
+          "activation": 4739.2236328125
+        },
+        {
+          "case_id": "6a9e83233d05dab2b286a281349a403c3828cf511936f289bd426df18bfb3b73",
+          "activation": 4609.7685546875
+        },
+        {
+          "case_id": "64ea94207dedf551f36258d3c94d8fa23d85660f427126af270a0cdece86462d",
+          "activation": 4568.6162109375
+        },
+        {
+          "case_id": "f2c25a566ce3401112afdc89f1aa37b662533ecf545bd868e477f5bc80d2f360",
+          "activation": 4446.0654296875
+        },
+        {
+          "case_id": "c2b145ab223f5c9182bbf372838ad0cc821730fa310a56b5ecc0bce039c6f73c",
+          "activation": 4392.548828125
+        }
+      ],
+      "reviewer_description": "",
+      "semantic_tag": ""
+    },
+    {
+      "feature_id": 47639,
+      "direction": "positive",
+      "mean_coefficient": 0.12353944373908834,
+      "sign_stability": 1.0,
+      "top_development_examples": [
+        {
+          "case_id": "4c3fc75c5e041521d42acde45c6a5cd0e67f280c8a4453985b7f9dd27b42bb4a",
+          "activation": 4051.98974609375
+        },
+        {
+          "case_id": "37b2770362711b372721b707e548e12e8acea425c7b05aeaa4d3e43726852b63",
+          "activation": 3636.0966796875
+        },
+        {
+          "case_id": "cd08cb69bc91c9c286a439becfa13ffec70f1aa1966e0a2ccaaa232b10930b15",
+          "activation": 3506.030517578125
+        },
+        {
+          "case_id": "b3bc549fb6f9a204ff651075cc16e45be9f0aa300ba57bc7ac99d498f55bbbff",
+          "activation": 3304.77685546875
+        },
+        {
+          "case_id": "32a5d5e575c4c902741cf7f24d10632e0ca93f0b7df0ea38a830e08eb7a824ca",
+          "activation": 3167.096435546875
+        },
+        {
+          "case_id": "5066fd448ab54c532ae063ecc2866dbe570a09bbb819728d0c4ba308d85237c9",
+          "activation": 3147.548583984375
+        },
+        {
+          "case_id": "f2a9e0ee9630aaff362f19d6c69fe3d65b88d156130d0ffaf1adddffa25c042a",
+          "activation": 2988.583984375
+        },
+        {
+          "case_id": "7730ddee40e79bc3524615c4895478bdd815d5aebd5cfa5ed89a6cccd80defe4",
+          "activation": 2963.9130859375
+        },
+        {
+          "case_id": "9a22450364480b770189add0894a9cc979d2c31a2a9b8b51137d27eef42bb3d7",
+          "activation": 2959.38134765625
+        },
+        {
+          "case_id": "7e4945dfa73d806c3b451fb8dce448a3a382be38bf62a1cd1b5499e55f8fa4f5",
+          "activation": 2922.43017578125
+        }
+      ],
+      "reviewer_description": "",
+      "semantic_tag": ""
+    },
+    {
+      "feature_id": 56408,
+      "direction": "positive",
+      "mean_coefficient": 0.12214824014539605,
+      "sign_stability": 1.0,
+      "top_development_examples": [
+        {
+          "case_id": "2e3b6b6740657242fa47d6d389ee48484b3c176e5b3d862c538d19adebf7591b",
+          "activation": 1353.9986572265625
+        },
+        {
+          "case_id": "f5fd9de3f91e904c13e5eb70195a046ccaab67cc337ab186118f761bda3cb63a",
+          "activation": 1238.2109375
+        },
+        {
+          "case_id": "a358a2bbb068cda39001f03f036ca6bcc17db053dafb8a2d2139a1dd3092b9b0",
+          "activation": 1196.931396484375
+        },
+        {
+          "case_id": "0cf328cf75b19226f64e7b3b86bb3b6e06044b450b2924ec02afd0adc79994e4",
+          "activation": 1155.9444580078125
+        },
+        {
+          "case_id": "b428abb05532c19f246648dbf480c56f7fcb5c8cb7b168b3d8373411ea30acf7",
+          "activation": 1129.0155029296875
+        },
+        {
+          "case_id": "0926bf4bcdb0e48aaee04ffdec69064f28e9119b36fc1a47381f4f3230a493f8",
+          "activation": 1096.120849609375
+        },
+        {
+          "case_id": "3e1db4b554d861037ab627a3c2a515b73cec73ccecb34e3a820fd74cec114c00",
+          "activation": 1090.122314453125
+        },
+        {
+          "case_id": "7d8aeac5fd5376053c683b99eb1013dfe36922fcec2babf9d2d4668a337ce0a3",
+          "activation": 1069.51611328125
+        },
+        {
+          "case_id": "86f8621d96c8036a2d827a62532de3be7d96240befa901a401771a654534a4ad",
+          "activation": 1061.5252685546875
+        },
+        {
+          "case_id": "0c9fb6700fbcbdc54b66b513151781d926eccf1c0d2c57a03ee88acf0ad40965",
+          "activation": 1044.02392578125
+        }
+      ],
+      "reviewer_description": "",
+      "semantic_tag": ""
+    },
+    {
+      "feature_id": 30222,
+      "direction": "positive",
+      "mean_coefficient": 0.12146995114063538,
+      "sign_stability": 1.0,
+      "top_development_examples": [
+        {
+          "case_id": "75006bd669f0cebd56797124f6643713daa81e66c8404dfc4ce07fdebbf51cef",
+          "activation": 1954.859130859375
+        },
+        {
+          "case_id": "8bc27b97515b7b71ccec19fd8a3c2379bbb1b778ef0ee2ebdebc9260ea6981c1",
+          "activation": 1915.409423828125
+        },
+        {
+          "case_id": "c1d3c2784ce87c50826593765522741cbabc3996e680ab8fd536d50207acc1b2",
+          "activation": 1866.8204345703125
+        },
+        {
+          "case_id": "1afe2b366b99875253c434f0e9a999764eb6bd46859160c8139197c31393ae2e",
+          "activation": 1773.02587890625
+        },
+        {
+          "case_id": "c382fb787af2a62cad106c837040044d102779f0ca8ace65ee8dd622a85d7b6d",
+          "activation": 1770.436767578125
+        },
+        {
+          "case_id": "8b878b93c2a4d85315a2d26b25af32238c57594354e809c953cb27854f580c51",
+          "activation": 1758.0797119140625
+        },
+        {
+          "case_id": "8ac17648bc29b29e032e9f4017f68a14210b3507f58e91e7c0e585dd26fc106b",
+          "activation": 1737.25634765625
+        },
+        {
+          "case_id": "3d122a93b57b47536506909da9779ae00e413a6b1a673424cadbff4c877b4322",
+          "activation": 1708.6419677734375
+        },
+        {
+          "case_id": "3187ca8d10cbf21afbe5acb58ea0aac920e88ab43b506010668d8df68bce3109",
+          "activation": 1703.18505859375
+        },
+        {
+          "case_id": "813de81ab53332a159946c34a148ea870ebfa1501d198aec7c3d968c68088dac",
+          "activation": 1691.92626953125
+        }
+      ],
+      "reviewer_description": "",
+      "semantic_tag": ""
+    },
+    {
+      "feature_id": 53459,
+      "direction": "negative",
+      "mean_coefficient": -0.31749076272066096,
+      "sign_stability": 1.0,
+      "top_development_examples": [
+        {
+          "case_id": "2808f416017af65031608a4bf02806439cdcd26a557dea7cc14ffbbf1d77cce1",
+          "activation": 1035.1732177734375
+        },
+        {
+          "case_id": "fb9157fdd340cf78565623e27bb8249b09ca2d6fd1cc2b8e39c4863fca0576f1",
+          "activation": 795.4902954101562
+        },
+        {
+          "case_id": "ed9cb5048616fa6fa500af6e62ac238847612a164a472668b6233b594ab8414b",
+          "activation": 783.1528930664062
+        },
+        {
+          "case_id": "31ba4aee33672c2217431333b3558a79b76701875ebe80d380d7c4bc997817ac",
+          "activation": 745.60693359375
+        },
+        {
+          "case_id": "07e6cf7488e762ea6a74703cdfff1c01e559556264552fce44968fe0a3ea507d",
+          "activation": 700.4013061523438
+        },
+        {
+          "case_id": "6ea5e8cc19af83a1d1835e928e5056beeb1d6b85a535e40bc8a637a4cf4aada2",
+          "activation": 697.25634765625
+        },
+        {
+          "case_id": "837ed2e4730e930c3052dd69e3321ff8ed3a1947806586d2c62e5ed0871571c1",
+          "activation": 682.9383544921875
+        },
+        {
+          "case_id": "1b436c4664173a05ef0a0732fd1adc976fd7a3f51b427752e48f8d73980f3029",
+          "activation": 681.2322998046875
+        },
+        {
+          "case_id": "3b7ab6322e61d679b0ce630e0a4e471d745dc137b49548e14e51422c586f8c75",
+          "activation": 668.0631713867188
+        },
+        {
+          "case_id": "6937572884a04317978e5259c12752a59ca764a33e08134bf5b13f1fa0c87848",
+          "activation": 631.3758544921875
+        }
+      ],
+      "reviewer_description": "",
+      "semantic_tag": ""
+    },
+    {
+      "feature_id": 2244,
+      "direction": "negative",
+      "mean_coefficient": -0.20586950427158063,
+      "sign_stability": 1.0,
+      "top_development_examples": [
+        {
+          "case_id": "d21ae609d2e35c752ce5f3e87fa6042446277d69a6d98ecc79afb68f9d427dfe",
+          "activation": 8659.8212890625
+        },
+        {
+          "case_id": "6390d504ad7ce14cc930fe9bf1cc6f694a6f2e64cce1863b7f52289b8f1209d7",
+          "activation": 8615.388671875
+        },
+        {
+          "case_id": "50396ec39c163d61764777cabed399e5ea2b85f1633be391620063df24d4a301",
+          "activation": 8406.2607421875
+        },
+        {
+          "case_id": "5688abfd8a906216563d11d0c8153b056493eff6db44f20a0ea504066e425f79",
+          "activation": 8359.6962890625
+        },
+        {
+          "case_id": "b0eb53ccc578282c7730f23e4f171ab68e4271353d0356a921aa595555161440",
+          "activation": 8324.1015625
+        },
+        {
+          "case_id": "c147875e05794264a0efcfc5c871a58e8a224954f0b12bfe04aaeaa0b1a3f636",
+          "activation": 8252.4677734375
+        },
+        {
+          "case_id": "d35ae29f683982ee6d841267d9543a7428c4470baf272fc9a7bff387037029ab",
+          "activation": 8232.76953125
+        },
+        {
+          "case_id": "f2665ab1f78a0ab7e8d5db22db7b4e41a45fff810e12b3118017bb1e7d0552d7",
+          "activation": 8194.4619140625
+        },
+        {
+          "case_id": "e916e7f35d27d09a8a8f0922908cd9448fd7c8cf805afe36c20de5ea44097b90",
+          "activation": 8176.30615234375
+        },
+        {
+          "case_id": "f8b7c6006d63c0e534f268aca1363950c77fb4cd34b8e0c26bea97920e3fa820",
+          "activation": 8038.12109375
+        }
+      ],
+      "reviewer_description": "",
+      "semantic_tag": ""
+    },
+    {
+      "feature_id": 1250,
+      "direction": "negative",
+      "mean_coefficient": -0.1853944865019425,
+      "sign_stability": 1.0,
+      "top_development_examples": [
+        {
+          "case_id": "6454392dd4ae118def06a52d56dadce47d68516a1379ebfe0458e7c5e8083fac",
+          "activation": 4794.4580078125
+        },
+        {
+          "case_id": "825f4293ebc8bda599609ea4754183bc83a0d6cc3530abfda46701608f7d69cb",
+          "activation": 4641.8779296875
+        },
+        {
+          "case_id": "3d0d09ec1d1e73115a06375df5e17fdb049dac33cb2bc063ffee5530d0929447",
+          "activation": 4456.6552734375
+        },
+        {
+          "case_id": "3a6facc4bacd7de68201fba97b0d93acf312b15a51f760992aea0ae842486162",
+          "activation": 4111.0595703125
+        },
+        {
+          "case_id": "ea65dc38a10f17665187c79a46e36dc7fde56571f30a868a9c0bbfea134420b6",
+          "activation": 3983.16943359375
+        },
+        {
+          "case_id": "d938cb20fffff4aae4cb8dc44acedee7a3822e5f09335a733f0ffaaeaecdae24",
+          "activation": 3968.46728515625
+        },
+        {
+          "case_id": "849b35722e79fc124ae612b977b28cfb692ff60aef20ed77209def003989b4f1",
+          "activation": 3937.0654296875
+        },
+        {
+          "case_id": "4b4cbbd78772b01a546ff6ac9b5c3fa7904d2510bed2f6e4537380e723959579",
+          "activation": 3725.919921875
+        },
+        {
+          "case_id": "36754f075d63c61257a954d9c6cad29b2eb5a3917edb974e763012db583670b9",
+          "activation": 3662.22021484375
+        },
+        {
+          "case_id": "65045e985e4c87fa7db236ca83e674bbdf66fe8509b1200c18ae63b987949380",
+          "activation": 3644.94140625
+        }
+      ],
+      "reviewer_description": "",
+      "semantic_tag": ""
+    },
+    {
+      "feature_id": 38780,
+      "direction": "negative",
+      "mean_coefficient": -0.16164529144031275,
+      "sign_stability": 1.0,
+      "top_development_examples": [
+        {
+          "case_id": "55d6d59b48c0caaae9698dcbe2d9a049cd09e2d86f3f08f9f6fae3b1f26c4c0b",
+          "activation": 1905.326904296875
+        },
+        {
+          "case_id": "d99f62366e8b03e342ecd9735bcde545a32ef087fa29642a2991409f181d8142",
+          "activation": 1838.173095703125
+        },
+        {
+          "case_id": "5974f698d85c7c06138deae1df10671e7660b98df6e1a6f7e0fe18ae5ccf9ad4",
+          "activation": 1817.0107421875
+        },
+        {
+          "case_id": "356fc2f25ab002a3b0363c3b0d8497c5ec95486d9b5ed8bb06dd8001bb21e74c",
+          "activation": 1694.003662109375
+        },
+        {
+          "case_id": "847d443165659fde125be5b5a1e234d6b1bf0d1b9575646aadd686b7a213eccd",
+          "activation": 1599.778076171875
+        },
+        {
+          "case_id": "5b61edc789761cb56e6c1f2af9aeb172002e9d2797a5de5ef6a9db74124eac87",
+          "activation": 1496.021484375
+        },
+        {
+          "case_id": "012618a9084cb6ab9a429b40b570e73f2a2980ec5ef6870d3e8b36e69d397cea",
+          "activation": 1372.817138671875
+        },
+        {
+          "case_id": "038c8bf41c422a5fb282dddb89596255c4c13ef1e179660b93f36d8dd0ab38d4",
+          "activation": 1354.21337890625
+        },
+        {
+          "case_id": "f739b9e0b01f3407c793f005db6b91af3ccfcf47a00bf16243c57279abaee5b4",
+          "activation": 1308.9296875
+        },
+        {
+          "case_id": "5907fb439c7cb1c5f4b5d8ae37b7dc83ac1e31882db6c93398406dcd82e5119f",
+          "activation": 1285.229248046875
+        }
+      ],
+      "reviewer_description": "",
+      "semantic_tag": ""
+    },
+    {
+      "feature_id": 8604,
+      "direction": "negative",
+      "mean_coefficient": -0.15961296383026227,
+      "sign_stability": 1.0,
+      "top_development_examples": [
+        {
+          "case_id": "cc9fe2475ece1ad5f91df941c8f001b2d2d9e44d59527f35b103756d767eb9bc",
+          "activation": 3629.610107421875
+        },
+        {
+          "case_id": "17c40b61538d9b416df08d1299bf120ff0c04ff1df73fe3c1aac492eb315a7c9",
+          "activation": 3541.706298828125
+        },
+        {
+          "case_id": "605f6ee3bb614d7e1c28509d463eba0fe5e9588999e103f9838956411c700d8e",
+          "activation": 3458.610107421875
+        },
+        {
+          "case_id": "be0db1b1225cdd518171ffbaabe8132fd5f5a64a4ff94ea9e39a00459f3b0063",
+          "activation": 3436.347900390625
+        },
+        {
+          "case_id": "c1dfbbf942a9c536a2bb5098b2104df73304ce70c7a6cadb89d62d03ef056429",
+          "activation": 3314.03955078125
+        },
+        {
+          "case_id": "bfdba271f648c45d1d1d88b887e50c5ab0f4dcbaf2860f471d61b15e235d6a11",
+          "activation": 3237.725830078125
+        },
+        {
+          "case_id": "00eee7a569e65e7cb598c2e3ce835ed608f625bd5f7912db17c73f9fc3b1c3e0",
+          "activation": 3197.041015625
+        },
+        {
+          "case_id": "a25a2da51be4a7a1f6c89beb47faba799cce681c22861026f181a39776f31605",
+          "activation": 3188.93115234375
+        },
+        {
+          "case_id": "9affa23ae25ebde95361ec8a81b1cc59de9bb664b3afd18afcd8f0ad13310a9e",
+          "activation": 3079.953369140625
+        },
+        {
+          "case_id": "a81b0333d2389c25d362a052049da9a55564f062f0d68be611ff05a6b337938e",
+          "activation": 3038.318115234375
+        }
+      ],
+      "reviewer_description": "",
+      "semantic_tag": ""
+    },
+    {
+      "feature_id": 10640,
+      "direction": "negative",
+      "mean_coefficient": -0.15931296900142594,
+      "sign_stability": 1.0,
+      "top_development_examples": [
+        {
+          "case_id": "cf11f8b47e29147eccbc0ea90672140cb16932727de822dbab943b9323533e30",
+          "activation": 3109.509033203125
+        },
+        {
+          "case_id": "7cf8b679dec7762a60ec00793e39739dd9b32f6070fd4868cdc6daf5884e0189",
+          "activation": 2892.437744140625
+        },
+        {
+          "case_id": "b755abc69752c8795c09f1c38a58beb90431710d08b67d307b82c41a2cd94df6",
+          "activation": 2673.4697265625
+        },
+        {
+          "case_id": "93d2f9b604eb926a6c76d090cc5eee72e38a2c2024429b684b5845b2f55218ef",
+          "activation": 2590.0322265625
+        },
+        {
+          "case_id": "35d7b4c2104946c28cac98fe90c3053657b9a24413e1d97b2eb09a7326793111",
+          "activation": 2563.661376953125
+        },
+        {
+          "case_id": "0bac2c39bdcd6c93330acb7fb0ea8e0edcbd581b3140adaca6a45be216eb1ddc",
+          "activation": 2540.53466796875
+        },
+        {
+          "case_id": "357c2393717b3e26e110de4ec7f8ee29e12e36fcfc74ee2a5c0033876437cc58",
+          "activation": 2525.2353515625
+        },
+        {
+          "case_id": "b64bf6eb94b8170b49e2e74863510db95b434e103a491165a8628236650ea2aa",
+          "activation": 2386.159423828125
+        },
+        {
+          "case_id": "b870931c15fffb63bbaaa471b137ce1cbab0d60c1a2c441f7b3f581722a885a2",
+          "activation": 2364.451904296875
+        },
+        {
+          "case_id": "53e68d2e968f44103e79b9b6f50a9ec665ea68e7ae4668b851d1f9a2a820eb41",
+          "activation": 2305.78662109375
+        }
+      ],
+      "reviewer_description": "",
+      "semantic_tag": ""
+    },
+    {
+      "feature_id": 3833,
+      "direction": "negative",
+      "mean_coefficient": -0.15837662465223215,
+      "sign_stability": 1.0,
+      "top_development_examples": [
+        {
+          "case_id": "5f4dea6cd67fe1f5e43a7c6f93ee67339087525a3cd07c13623a49866ddf8e10",
+          "activation": 1171.88427734375
+        },
+        {
+          "case_id": "6d3159bda6a2c235fd8118a5e454ef9ad71dc052956e03fea8a2f0bcbd43e512",
+          "activation": 967.8309936523438
+        },
+        {
+          "case_id": "eff624ace0854674e0e0e1521b373c9e22a732f57e15468094f8af87de011050",
+          "activation": 963.7935180664062
+        },
+        {
+          "case_id": "eb2e9d1e6efee92ab300b9bf5940c65229bc39568f98bf2119b1c529a757dfb3",
+          "activation": 945.4732055664062
+        },
+        {
+          "case_id": "33107bf6416c4568af42578f45a1ac792f0143003d68254984db81b22a089a86",
+          "activation": 901.0429077148438
+        },
+        {
+          "case_id": "06c5939cc61379c863f6052c8e82a5520f0793c305d52f514016b0c6d9e495dc",
+          "activation": 879.828857421875
+        },
+        {
+          "case_id": "16e7670c263fbaf8b1fbaac1b177e6d666c5b2cbaf58db57d90a61f55558d04e",
+          "activation": 873.94580078125
+        },
+        {
+          "case_id": "925ef559273dd88fc3867fa16b46e0912f995ef6ceb925b8c1acf7d1325fd47f",
+          "activation": 873.8472900390625
+        },
+        {
+          "case_id": "215ea3a79b5a9d0ec865927b373b1cc0896e26693bc97b5c94ef8f24caa940ab",
+          "activation": 870.0731811523438
+        },
+        {
+          "case_id": "1ca8237cbe4b929cf2d4229e02d8008fbcca5def51d17769716c981a8abeb27f",
+          "activation": 864.7465209960938
+        }
+      ],
+      "reviewer_description": "",
+      "semantic_tag": ""
+    },
+    {
+      "feature_id": 5101,
+      "direction": "negative",
+      "mean_coefficient": -0.12984361177922757,
+      "sign_stability": 1.0,
+      "top_development_examples": [
+        {
+          "case_id": "2c826487054b82d357a025116679648b59858b855e569c7e60e4d1674907cfce",
+          "activation": 4989.4462890625
+        },
+        {
+          "case_id": "75bf656a0c77a45ce288078c849e4e1e979283f9e66dfb981228be032eb2de23",
+          "activation": 4925.3505859375
+        },
+        {
+          "case_id": "f06f98b946d2eb2874e8491a4355b08045e5184c9e28d431e95c73fe4afa1f25",
+          "activation": 4799.251953125
+        },
+        {
+          "case_id": "8e7aad07506cbc4b6dfc1326e798aece9dcdb3748724e4eb519b0e0fc1e6bb9b",
+          "activation": 4700.2373046875
+        },
+        {
+          "case_id": "216403006f813fce6d164a48f4165c812ac130e765449d3c5481b8346b3273cf",
+          "activation": 4278.1826171875
+        },
+        {
+          "case_id": "800de3ed6a3b714be686c43008d71ea9969a036ea0a601adea70e012da44ac16",
+          "activation": 4086.516845703125
+        },
+        {
+          "case_id": "1fbca3cca8b27fca3738524670718722abae04523da047b5f2f692d47a3915f3",
+          "activation": 4074.029541015625
+        },
+        {
+          "case_id": "9423b9248efd024f566c16dbb62a6e345ce944e24fae5e091896c59dca749e52",
+          "activation": 4046.078857421875
+        },
+        {
+          "case_id": "66133529b16d91b9341dc98d811c02fd909927ab959c6b5193873c3a6ba463fa",
+          "activation": 4001.847900390625
+        },
+        {
+          "case_id": "525ca7d360e2e19bbda9437f13081ab56755ea1d084aaa4a02f3c0fc6eff6760",
+          "activation": 3687.88330078125
+        }
+      ],
+      "reviewer_description": "",
+      "semantic_tag": ""
+    },
+    {
+      "feature_id": 1284,
+      "direction": "negative",
+      "mean_coefficient": -0.12802868031243475,
+      "sign_stability": 1.0,
+      "top_development_examples": [
+        {
+          "case_id": "6effd0b86a7cbd0a7b1bd13ec127c646301c42faf2fc64a7f5133afd9f0877c9",
+          "activation": 3601.191650390625
+        },
+        {
+          "case_id": "1020a2b9924d216ab89d685e3d55c49dc2c5656a968e021ae060e0d33fdebaef",
+          "activation": 3561.6962890625
+        },
+        {
+          "case_id": "6d809d26a2461726ac8bd965b862c0bc487adf4f44f529a0f9fab397777037ef",
+          "activation": 3349.6201171875
+        },
+        {
+          "case_id": "33a7d1601a84c48808abd40b31c60e13a345714129154998d79045cb6e88f32f",
+          "activation": 3333.78271484375
+        },
+        {
+          "case_id": "6af20dc93bf07d3bc0ad7860835fc4a4f79c9fcf99cb37a530abc840f34c30b5",
+          "activation": 3307.22900390625
+        },
+        {
+          "case_id": "f982e9fde6f34f2a42084982657fc784e37901a495461203c9fb148979aeeb6c",
+          "activation": 3206.837158203125
+        },
+        {
+          "case_id": "e573ec2b5e5cc536d80ff810d8acf7166a4daabfe17b5c8e1cc6661a22c465b1",
+          "activation": 3186.455322265625
+        },
+        {
+          "case_id": "b14201202b74f4d7a01756f141d3acca36cd9cab2f11d2445503b9fd35eb88cc",
+          "activation": 3177.06005859375
+        },
+        {
+          "case_id": "791743e98f3a240b19dba0e328ac6473eae4315d60399ad483bb5450daffd895",
+          "activation": 3163.02099609375
+        },
+        {
+          "case_id": "f9ad9534d688a106df65d46763cae71e1bc55f78ede9c6369947125351b2b411",
+          "activation": 3023.09130859375
+        }
+      ],
+      "reviewer_description": "",
+      "semantic_tag": ""
+    },
+    {
+      "feature_id": 198,
+      "direction": "negative",
+      "mean_coefficient": -0.1268426679243792,
+      "sign_stability": 1.0,
+      "top_development_examples": [
+        {
+          "case_id": "67ce2e3692e003baf5336194b509ca3b3b2235f2e2771ae16977702006603eab",
+          "activation": 4800.77001953125
+        },
+        {
+          "case_id": "248ea8b687b2e1fb287310b94da773ef441debc3b60c7365de53330bff25d2c4",
+          "activation": 4712.32470703125
+        },
+        {
+          "case_id": "d8d0256485d98e5fb3d73d322e9e0ff8b0834d0caf2117b14d6c73ebdf804385",
+          "activation": 4411.90478515625
+        },
+        {
+          "case_id": "cb09d1e732bce15bc5624603ab8d72fcbe608d36bad3c1c6e2ed2cb4e2403617",
+          "activation": 4408.40576171875
+        },
+        {
+          "case_id": "02fe586cbb5b40882ca5d7f529670d796b9d6472907d5121c1b627bdbaf81dcb",
+          "activation": 4299.9765625
+        },
+        {
+          "case_id": "f951a353f635696e76f3c32a418c1bb1bf7c00d062109008eb5e40533b341950",
+          "activation": 4170.4521484375
+        },
+        {
+          "case_id": "f165d1df6abdd476d182cd2e8f24fc6855d16e05035e46651953d69ebba4a7af",
+          "activation": 4012.998046875
+        },
+        {
+          "case_id": "cc26ae81704952d26518f4ccde62b6e70bcc4e4c05ecc982da606620bef614bc",
+          "activation": 3912.79638671875
+        },
+        {
+          "case_id": "b6cc92382c5096845ba73829162b80e426beb4327bac547af00543106704a383",
+          "activation": 3878.68896484375
+        },
+        {
+          "case_id": "cf86d6b7ca68e36c420a070c233a9719d370e0d06500600355cf2f78ad063997",
+          "activation": 3866.75537109375
+        }
+      ],
+      "reviewer_description": "",
+      "semantic_tag": ""
+    },
+    {
+      "feature_id": 4535,
+      "direction": "negative",
+      "mean_coefficient": -0.12230937269500383,
+      "sign_stability": 1.0,
+      "top_development_examples": [
+        {
+          "case_id": "8642965d6294d565adde3f5a21481d1e922c0505fb06a6b9de9e66dea3a65435",
+          "activation": 1776.4649658203125
+        },
+        {
+          "case_id": "a9a31ad61f853e8d0c60bb01aab6db1f86a4e93f6844b9c7f2e2671778855b40",
+          "activation": 1722.719482421875
+        },
+        {
+          "case_id": "9221405765aadda2d200e9542af95af240cdac3313fb4cfe22096de007041bd2",
+          "activation": 1665.97509765625
+        },
+        {
+          "case_id": "0b0141619b76d15a26cb29e9ee682b5c62598a0ccc3650b919f57312ef93741d",
+          "activation": 1641.5218505859375
+        },
+        {
+          "case_id": "be89adc06ffa82abcb2176c91d006493f79ba63a95c227c4c36e11f2d42cf02f",
+          "activation": 1592.9305419921875
+        },
+        {
+          "case_id": "f9217fc3555f82a57a845e25b099bbc2e6cd71e5b8377ede14fb3bac8bf6fc1f",
+          "activation": 1573.9837646484375
+        },
+        {
+          "case_id": "e9150da64cad2b187221aaeb18a77d06828439f169e8c8dc76be186bd8216a41",
+          "activation": 1504.572998046875
+        },
+        {
+          "case_id": "1fc5630a2026bc6592b6126aad82f6afbb0204246d9101eea6ed5a5a767d832f",
+          "activation": 1480.79296875
+        },
+        {
+          "case_id": "adb057a6140aaed84615f3776a801586059e0c7bb80bcacbbeb518162733f935",
+          "activation": 1475.624755859375
+        },
+        {
+          "case_id": "f6fd6d622a5c87e5eeaf5befd2d442349c09e953dcddbeb75cf83e00f37fe184",
+          "activation": 1452.961669921875
+        }
+      ],
+      "reviewer_description": "",
+      "semantic_tag": ""
+    },
+    {
+      "feature_id": 142,
+      "direction": "negative",
+      "mean_coefficient": -0.11811242973527533,
+      "sign_stability": 1.0,
+      "top_development_examples": [
+        {
+          "case_id": "6b09a0ed3653836812e3ef15f69c374f033ce3de4a96966ca1ed45baace1d015",
+          "activation": 5525.453125
+        },
+        {
+          "case_id": "a76d0ead2b13079723b8f1be3c215500da58aa8fddfe4514017a734b4513a22e",
+          "activation": 5499.88330078125
+        },
+        {
+          "case_id": "740bf266d63b247571b0628375c4f4053dfa570d141a9ac6d05fafa6ced4e6a8",
+          "activation": 5358.44775390625
+        },
+        {
+          "case_id": "0f0a0317d544cdb396c0f83841368907d1bf9d23e5704f274b04efc97d431079",
+          "activation": 5331.7421875
+        },
+        {
+          "case_id": "7c8fc6dc52ce450b6f9f6ba6a1961c03170e5eb2607edcf77bbc7b15aff6d5da",
+          "activation": 5272.30615234375
+        },
+        {
+          "case_id": "0a7b64771cb796571809e1ea4c9c01329ec7cc88e92c7071fe6edfadcb9c0676",
+          "activation": 5272.1884765625
+        },
+        {
+          "case_id": "8699b04cbc85e804eed02ebe21bccaf5e3b5e9043ed9e31d2c543855c0eaf276",
+          "activation": 5201.83837890625
+        },
+        {
+          "case_id": "2c71e680c99e799370bee4a8d27ed7a5072746770a00900c6070a0bc9fbeda75",
+          "activation": 5126.2685546875
+        },
+        {
+          "case_id": "d8f6e3eb70e27e740462fb3e0ab759cda228939bc634070bf7d2553e682f539a",
+          "activation": 5087.07763671875
+        },
+        {
+          "case_id": "d8503b08e64b897dae1eda687e8a08b64d5f06a137c187cccd06427975271484",
+          "activation": 5052.68212890625
+        }
+      ],
+      "reviewer_description": "",
+      "semantic_tag": ""
+    },
+    {
+      "feature_id": 1277,
+      "direction": "negative",
+      "mean_coefficient": -0.11651430131388721,
+      "sign_stability": 1.0,
+      "top_development_examples": [
+        {
+          "case_id": "2758b1a0d143882fa726014df963306b0e63ad040b7b0c82c27d4e2c29cd7a35",
+          "activation": 2739.994873046875
+        },
+        {
+          "case_id": "bab4042251a28600ebf2ac0c7f5d89c4f27f01c45f9b99965168a0194b4400cd",
+          "activation": 2669.87158203125
+        },
+        {
+          "case_id": "77ec522de53646649930d8b208a40fba82c920f76a713266df7dfdc51ff97ae3",
+          "activation": 2325.51416015625
+        },
+        {
+          "case_id": "3c0ef941002386c0e9b07ff88c6e37ad942cff137b5ba9fa1d86b4d34b4150db",
+          "activation": 2310.88671875
+        },
+        {
+          "case_id": "66fc212d0bd9b56d761577425540816ebd61f543c8edbad07a359050595411b6",
+          "activation": 2193.66259765625
+        },
+        {
+          "case_id": "a0c1f0f90a09456ca45fa1c3256058f654c0a79a8f6330b9088a5fa08aaf87db",
+          "activation": 2107.4677734375
+        },
+        {
+          "case_id": "4319eca6474206bcae03d4769b107ed14dc03c95ca1a099b1bd5647b12821f09",
+          "activation": 2082.276611328125
+        },
+        {
+          "case_id": "8a4646d8d49c377753163c22dffd807c13be2e9da2fef81bef9e723ae8825c67",
+          "activation": 2056.1962890625
+        },
+        {
+          "case_id": "3e77a3da11ffa5ed4c4e0a737f7b7ed4227cf85ced82af60080e776418ab40a9",
+          "activation": 1984.122802734375
+        },
+        {
+          "case_id": "b088b535d1262852e4d0cc1f34ebdac56c9043f4eaed4026534b03d649a8c55d",
+          "activation": 1842.8128662109375
+        }
+      ],
+      "reviewer_description": "",
+      "semantic_tag": ""
+    },
+    {
+      "feature_id": 25825,
+      "direction": "negative",
+      "mean_coefficient": -0.11595701127419655,
+      "sign_stability": 1.0,
+      "top_development_examples": [
+        {
+          "case_id": "02a00e713ababa9e05570cae39988a2bc6c7b20150321c8cbc3eb8df3d82c49f",
+          "activation": 1009.7685546875
+        },
+        {
+          "case_id": "0b7a4b79656f128aaaf9952e5c44ea0ce591326e97d5aacd3956bfd49b49d33f",
+          "activation": 974.0050048828125
+        },
+        {
+          "case_id": "5dd8148255d4ed7495bbde9892136f2c52ba51f7645ca08412a48e3058d9c10f",
+          "activation": 917.738525390625
+        },
+        {
+          "case_id": "f2c73fd3538a0b3b856073f3204ee560af117bc42af04c7a9ffbe557c7e14df8",
+          "activation": 848.9208984375
+        },
+        {
+          "case_id": "1a3369da785a8b47089c1be09055d511920569ee26c127cac9b9020fb32d5b26",
+          "activation": 839.8560180664062
+        },
+        {
+          "case_id": "24ace3fdbf9f90abb2cb9735b993d62fd55ab95cf81d49d6b0480b623e255947",
+          "activation": 825.8909301757812
+        },
+        {
+          "case_id": "f55dcde05daf1c4665d4e2903f9ab2323c2943970b5e0a73d3b96882c47159ee",
+          "activation": 796.3287353515625
+        },
+        {
+          "case_id": "ac887a1f71a53d4916a7729d55cafe22c94fad8100ad8ab96fdb888d523369f2",
+          "activation": 795.6820678710938
+        },
+        {
+          "case_id": "7bc6a5ee1aeac444bc3748ce40feb5aed361468fbf432eb30f69234c25884936",
+          "activation": 754.205078125
+        },
+        {
+          "case_id": "77b92a7759fb26ce304ad43472cf445f144243f3d20c66654dbece213f09d9a6",
+          "activation": 733.1451416015625
+        }
+      ],
+      "reviewer_description": "",
+      "semantic_tag": ""
+    },
+    {
+      "feature_id": 19310,
+      "direction": "negative",
+      "mean_coefficient": -0.10656843285940339,
+      "sign_stability": 1.0,
+      "top_development_examples": [
+        {
+          "case_id": "f9de18674ca3bdddf551999f5f0ec8698693d1d93233942f585eff9520008a37",
+          "activation": 1275.4884033203125
+        },
+        {
+          "case_id": "dd5df6aacccbb0d726cfa75a86e165f8eecf4df879196ed87cb6bb80471f4d51",
+          "activation": 1151.0516357421875
+        },
+        {
+          "case_id": "ded0b75a48d6383bfcf09b301497b5fbd9ed9d17f453ce5caf8c812b54f4c22f",
+          "activation": 1106.8624267578125
+        },
+        {
+          "case_id": "ca6d7b9f05a12579c7f4e74c78b32b5ca8d169d8247caace2fc157f604ef9e71",
+          "activation": 1101.4744873046875
+        },
+        {
+          "case_id": "c2cd63e97ac324a62553b72f205be6f5fff57e271e41db5116ea6a52288b90e0",
+          "activation": 1079.933349609375
+        },
+        {
+          "case_id": "8ecec9a5c3df5b0b86824f4cac71b74c1bc442fc2b25d7afcfbfd4f4c0353db0",
+          "activation": 1078.0762939453125
+        },
+        {
+          "case_id": "9abad6fec64384cf3a60a3937043b809f5952ace3a01e439ad671e3389b15646",
+          "activation": 1070.3328857421875
+        },
+        {
+          "case_id": "cc764b2ea0e23d2f1b3423a81e41b6eaa6bbd83365db5a609b88c8b0e6bd7f29",
+          "activation": 1059.8363037109375
+        },
+        {
+          "case_id": "d914043c903fd9741ef7c8a6085992422e820beed39e12a5aeedd0f01de013a2",
+          "activation": 1044.3687744140625
+        },
+        {
+          "case_id": "6d6ec9143cb63befb2eb0a0a93a88114086649ac49ae0a97240faf3f09cc1daf",
+          "activation": 1043.38232421875
+        }
+      ],
+      "reviewer_description": "",
+      "semantic_tag": ""
+    },
+    {
+      "feature_id": 1971,
+      "direction": "negative",
+      "mean_coefficient": -0.10519947262660863,
+      "sign_stability": 1.0,
+      "top_development_examples": [
+        {
+          "case_id": "21d2615f17987936a9f34ce3c716ff94d836550f4fb42258aa0084ff9ad13cf9",
+          "activation": 2355.766845703125
+        },
+        {
+          "case_id": "221bace53bb7ed77cdec2435aaaffdeaabc17157841ec3f2adf853787fc95a76",
+          "activation": 2177.73095703125
+        },
+        {
+          "case_id": "03f9934c2ace1a61ee993feb7f77048886164feadfd4fc960843258afd69da25",
+          "activation": 2072.27685546875
+        },
+        {
+          "case_id": "e2d64783ffaf8dbd9678941c5f63b96c4f067a37f85e39d7fde1cfbd75c51387",
+          "activation": 2070.130615234375
+        },
+        {
+          "case_id": "c7f169568a727a32f7317026c4cc5598f1dff81e2342ec481b09b1706e475b88",
+          "activation": 1803.4306640625
+        },
+        {
+          "case_id": "8e2d482ed2abe270ca376d1f8d8e57377f5d96cd7cc15ca7cc29e79f755a715c",
+          "activation": 1777.058349609375
+        },
+        {
+          "case_id": "6ff4b1547ce7300a8b5e2151bf48dee1071bdf88355847a75102b3302593b2f3",
+          "activation": 1750.1829833984375
+        },
+        {
+          "case_id": "5c5cd16bb85097ec0603eeedd3afb370653fde6991efa16de8b42a4fd5f45e72",
+          "activation": 1538.8272705078125
+        },
+        {
+          "case_id": "139b890eb4d5f1630fd9132ae5ee435c7415ef99ca9b55bb56413d0e37823aaa",
+          "activation": 1527.6715087890625
+        },
+        {
+          "case_id": "cf3ea969966e9926381bad33613fc73f157243be6d79d58ddfac36201a8704a2",
+          "activation": 1517.4443359375
+        }
+      ],
+      "reviewer_description": "",
+      "semantic_tag": ""
+    },
+    {
+      "feature_id": 58635,
+      "direction": "negative",
+      "mean_coefficient": -0.1023872110094789,
+      "sign_stability": 1.0,
+      "top_development_examples": [
+        {
+          "case_id": "d48528e23d12601d03a711febe512e50a4ded5310718cc56d7f0502d070c939c",
+          "activation": 4392.9287109375
+        },
+        {
+          "case_id": "a6e91ba166f640fe1e542857e42f54ae17bb065701775339b122f864a3b1a630",
+          "activation": 4382.90771484375
+        },
+        {
+          "case_id": "e1a1be6f925c162862b6a40b59eb60be4b3f540a625ed1df2ff4725a3e7f36b4",
+          "activation": 4163.78271484375
+        },
+        {
+          "case_id": "f9da1590533a05c7c2de28bc732d0241a9972c33838d19739ed4a2260529c79d",
+          "activation": 4082.59619140625
+        },
+        {
+          "case_id": "6e30311d5e5f983099bce73712d9b4b3264fd9b82a8eb3e1b908a015a4658d5d",
+          "activation": 4047.583984375
+        },
+        {
+          "case_id": "b51b02fa3a57d63d51a2ebe6fc7300410e7532178737d3b370ecdd2b6a535db2",
+          "activation": 4021.3642578125
+        },
+        {
+          "case_id": "e3161bbe4fe069cdc33641bcf2fe42dec3493879f0c43a21eeb760e85249e986",
+          "activation": 3996.49365234375
+        },
+        {
+          "case_id": "0d6c59ab21b6577ea3a4a10aa6277e3a6f3f9d2ff8a09f1813d25b2b9665a535",
+          "activation": 3976.7294921875
+        },
+        {
+          "case_id": "11fc00335b223518c17ddebe486addb4df44df5cbe91a0f347b148c2cb7ba742",
+          "activation": 3933.3291015625
+        },
+        {
+          "case_id": "1b35d31d17109887b0a8ca46bbf892592abd7d90e7ab731f5405731008f2dce9",
+          "activation": 3891.8369140625
+        }
+      ],
+      "reviewer_description": "",
+      "semantic_tag": ""
+    },
+    {
+      "feature_id": 501,
+      "direction": "negative",
+      "mean_coefficient": -0.09957096999858545,
+      "sign_stability": 1.0,
+      "top_development_examples": [
+        {
+          "case_id": "284b19de3cb8405f37027793617cf5b96113ed19872f9b91f111146f41cdd45b",
+          "activation": 4800.68798828125
+        },
+        {
+          "case_id": "ef73469bb35293026d327af07603087d0846dc88ab5e1b5901a0aaaaa64b8483",
+          "activation": 3996.071533203125
+        },
+        {
+          "case_id": "08fb3a40a58e60af9f07e1ff30d1a8a3993ea3f6d633bea44893d1af953c17e3",
+          "activation": 3856.203369140625
+        },
+        {
+          "case_id": "25c8c241090b290d9da829431fd3e5f5136004072be707614dd8ccdb544c56e7",
+          "activation": 3830.984619140625
+        },
+        {
+          "case_id": "79ab93465eb911e16d8579c696c3b0cc35ed6f3e38039c80ff8e19d4b3e69b09",
+          "activation": 3817.618408203125
+        },
+        {
+          "case_id": "c1444b0b197dfe5e67b85aeafe9b4ecf07252045bfa8d1661359daf50f02cdb3",
+          "activation": 3711.992919921875
+        },
+        {
+          "case_id": "756aac3bd7dd77cdc1f26659f3c0a94c8487a0ed92b24b4e4bdd7a6688c071fa",
+          "activation": 3704.196044921875
+        },
+        {
+          "case_id": "3574b4cc86dbe4ee5ded3a9b1416d97087faa11918916a841efe1150f6a2a019",
+          "activation": 3677.116943359375
+        },
+        {
+          "case_id": "1c8099e26aa77beba3893e0a09b84c29fa2cf8be6fcf435257421965f3753cdd",
+          "activation": 3660.91650390625
+        },
+        {
+          "case_id": "233431deec6f93d5d167ef2ab96219f09322d540580d6253ef68ce61ad6031fe",
+          "activation": 3432.044921875
+        }
+      ],
+      "reviewer_description": "",
+      "semantic_tag": ""
+    },
+    {
+      "feature_id": 944,
+      "direction": "negative",
+      "mean_coefficient": -0.09838515345276294,
+      "sign_stability": 1.0,
+      "top_development_examples": [
+        {
+          "case_id": "1da8e5dc839e2d25ea07d05ff9ebc392190eceec3f0a61abb676a616ff9dc90e",
+          "activation": 2621.37109375
+        },
+        {
+          "case_id": "2466c1af79ff9ac4ba51ef1a02fc82558401b4194180c6e6876a0aef722b3585",
+          "activation": 2489.024658203125
+        },
+        {
+          "case_id": "ebe214db8cc19f74cf63fd45d90e1146373bda409e8e36cd11c54007c78f726d",
+          "activation": 2476.18505859375
+        },
+        {
+          "case_id": "b2548850a63021c40325a039b866c18bcea62b0d899b39b2ef7855e8617ea4ea",
+          "activation": 2432.228759765625
+        },
+        {
+          "case_id": "faa85bed84f736fa99e16f28f4247e10334a8f0944405afabc5def3f85343f2d",
+          "activation": 2367.939697265625
+        },
+        {
+          "case_id": "f86bd546c06d5ab0357230f1896dc53a4c2b94d514c11cc71782fe7bb1e2aca5",
+          "activation": 2309.7412109375
+        },
+        {
+          "case_id": "8e1dcf6b177d563c3e2b66eccf35574e692bca08513489e7595863f442b95d12",
+          "activation": 2264.92138671875
+        },
+        {
+          "case_id": "2fc920c491af08d76f329b73937023c000d0e611612d1f1b13cfe52318efe4d9",
+          "activation": 2232.0517578125
+        },
+        {
+          "case_id": "26d3fa7ed82d1fac00fb6137d3af67e424989ee4314a11b5923ae7281d7ce7ee",
+          "activation": 2227.132080078125
+        },
+        {
+          "case_id": "19652ea027ce0d375e3e80de6be2c9c20e1eb6590bbb493dd3421aec3fa3a7ff",
+          "activation": 2223.94091796875
+        }
+      ],
+      "reviewer_description": "",
+      "semantic_tag": ""
+    },
+    {
+      "feature_id": 43170,
+      "direction": "negative",
+      "mean_coefficient": -0.09240437456460909,
+      "sign_stability": 1.0,
+      "top_development_examples": [
+        {
+          "case_id": "0e838981ce2968589c8e994a4c9e80926583f907c9371d3b0e3b3498b53d5536",
+          "activation": 3243.018310546875
+        },
+        {
+          "case_id": "91cac10927ceaff94a45565deb04f198ad1127c1461afaa3377d5e1cafa2bad9",
+          "activation": 3116.631591796875
+        },
+        {
+          "case_id": "8b2ea29c602cc1d1c1719a43feae7897f92a85d24c22ff232f485f7cdc8e5338",
+          "activation": 3114.0791015625
+        },
+        {
+          "case_id": "9f09dcbd5ae177d6007870ba4ca370fd40683ba92670ebe93daf5bccb76ed5c0",
+          "activation": 3069.84130859375
+        },
+        {
+          "case_id": "6c5253ef1ff82053fb4aa3f3e623c84c9e0c8c27cc7318a5de0791643aff8bbe",
+          "activation": 2807.805419921875
+        },
+        {
+          "case_id": "bda7310b82a96b33f9158a10df72c1ac6fbde01493cd41642e2f3923f8435e62",
+          "activation": 2678.512939453125
+        },
+        {
+          "case_id": "5eb40425cced21048e0ef49349b7e7d5c0521718182173fbf659ea079bb2e4d0",
+          "activation": 2624.7802734375
+        },
+        {
+          "case_id": "4e7a467f40f3a8a294e0a1ac7181942057cf2962682349bb346f93b0db579077",
+          "activation": 2498.335693359375
+        },
+        {
+          "case_id": "75cd62d5d19e39b91721ca0360fe596c8d47ab24cb36bd2d1e2fcdaa9b664365",
+          "activation": 2454.102783203125
+        },
+        {
+          "case_id": "30561999a6e328f987180bc623d3c5540771439049a987b3a2c970e3f9da1ef0",
+          "activation": 2450.072509765625
+        }
+      ],
+      "reviewer_description": "",
+      "semantic_tag": ""
+    }
+  ]
+}

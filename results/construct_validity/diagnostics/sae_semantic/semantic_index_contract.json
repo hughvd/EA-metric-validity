@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "config_sha256": "578c83c3c1b1700ac14d8482801dc95bdc5c3a1092f37c74d6016d62c73b5dd7",
+  "sae_artifact_repo_id": "google/gemma-scope-2-27b-it",
+  "sae_artifact_revision": "5c58dd4cddd52cef653059d85e12a86bf6222a28",
+  "selection_data": "development_only",
+  "test_feature_ids": [],
+  "status": "no_clean_pretest_ea_feature_preregistered",
+  "test_semantic_score_emitted": false,
+  "repository_metadata_template": "/n/home02/hughvandeventer/EA-probe-validity/results/construct_validity/diagnostics/sae_semantic/blinded_feature_review_packet.json",
+  "repository_template_sha256": "843be6630416c5a440d086c1ba990cf82544791b97f764bb8cf4b6b5c30962c2",
+  "scratch_review_packet": "/n/netscratch/dam_lab/Lab/hughvandeventer/EA-probe-validity/runs/construct_validity_v1/approved/eba3b7d9a9b28a75239e21b2876d9ec52b8efb4b6eb5d1969de808babce32623/fit/diagnostics/sae_semantic/blinded_feature_review_packet_raw.json",
+  "raw_packet_sha256": "9f1ea7a04a41a047f0a22fb5242eba7a40abbefdf7e50b352ede00fe56bbf351",
+  "scratch_packet_key": "/n/netscratch/dam_lab/Lab/hughvandeventer/EA-probe-validity/runs/construct_validity_v1/approved/eba3b7d9a9b28a75239e21b2876d9ec52b8efb4b6eb5d1969de808babce32623/fit/diagnostics/sae_semantic/sae_semantic_packet_key.json",
+  "selected_feature_manifest_sha256": "3bba1000742d6c33fda4a918e559de6bfc7b70d99fb94ab527a1bae61352fa92",
+  "selected_feature_identity_sha256": "384b59b3eecf306bfd582f6b8a70c5339d323f50a24c7bb1424e4447a3fe2762",
+  "contract_sha256": "f75e17e3ab305d7376682a1bb3406d53ca0b9c789fa5f4cc1f9dac86eb6e15d9"
+}

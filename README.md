@@ -163,6 +163,17 @@ Finalization fails unless the packet still contains exactly the fit-selected 20 
 
 The automatic report marks this secondary review as pending until the reviewed contract exists. After finalization, rerun only the `analyze` stage to validate and summarize the 40 tags and either the selected IDs or the explicit “no clean feature survived” result. The optional native score remains outside the report and never becomes a tenth instrument.
 
+The frozen configuration, data manifest, artifact revisions, execution amendment,
+generation contract, and score hashes are retained as the experiment record. Report
+generation does not require the current source checkout to have the same hashes as the
+checkout that produced the scores.
+
+To submit only the final analysis, without repeating any model inference or API work:
+
+```bash
+bash scripts/submit_construct_analysis.sh "$APPROVED_HASH"
+```
+
 ```bash
 sbatch \
   --export=ALL,EA_PROBE_STAGE=analyze,EA_APPROVED_FROZEN_HASH="$APPROVED_HASH" \
@@ -196,6 +207,13 @@ bash scripts/submit_construct_full.sh EXACT_64_CHARACTER_HASH
 The submitter defaults to 16 interactive shards, 32 generative shards, and 100 permutation shards, with separate concurrency caps. The values above illustrate supported overrides; reducing a shard count changes work partitioning, not the frozen observations or the required total of 1,000 permutations.
 
 Every full-data stage independently verifies the frozen manifest and approval before reading locked-test prompts. Score records carry model/artifact revisions, layer, site, variant, replicate, status, and errors. Missing values are not imputed; more than 5% missingness for any headline instrument is reported as a failure.
+
+Full-data Gemma passes use PyTorch SDPA to handle the external dataset's
+extreme-length tail without materializing eager quadratic attention matrices.
+The calibration run used eager attention; the kernel-only full-scoring
+amendment and its rationale are recorded in `PROTOCOL_AMENDMENTS.md`. Model
+weights, prompts, hook positions, activation definitions, and BF16 precision
+are unchanged.
 
 ## Storage and credentials
 

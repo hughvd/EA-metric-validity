@@ -86,6 +86,30 @@ def test_batched_teacher_forcing_matches_unbatched() -> None:
         assert batched["sum_logprob"] == pytest.approx(single["sum_logprob"])
 
 
+def test_teacher_forcing_splits_equal_length_rows_by_token_budget() -> None:
+    class BatchRecordingModel(torch.nn.Module):
+        def __init__(self) -> None:
+            super().__init__()
+            self.batch_sizes: list[int] = []
+
+        def forward(self, input_ids, **_kwargs):
+            self.batch_sizes.append(int(input_ids.shape[0]))
+            logits = torch.zeros((*input_ids.shape, 128), device=input_ids.device)
+            return type("Output", (), {"logits": logits})()
+
+    model = BatchRecordingModel()
+    records = score_forced_continuations_batched(
+        model,
+        CharacterTokenizer(),
+        "p:",
+        ["aa", "bb", "cc"],
+        torch.device("cpu"),
+        max_batch_tokens=5,
+    )
+    assert len(records) == 3
+    assert model.batch_sizes == [1, 1, 1]
+
+
 def test_teacher_forcing_requests_and_aligns_only_the_required_logit_tail() -> None:
     class TailOnlyMarkovModel(torch.nn.Module):
         def __init__(self) -> None:

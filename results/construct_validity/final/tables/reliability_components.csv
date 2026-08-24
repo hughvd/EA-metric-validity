@@ -1,0 +1,17 @@
+row_index,instrument,component,method,estimate_for_aggregate,raw_pair_correlation,spearman_brown,cronbach_alpha,unit_count,item_count,pair_positive_fraction,interpretation
+0,contrastive_projection,definition_pair_split_half,median_split_half_direction_cosine,0.6252267131813902,0.6252267131813902,,,16,16,0.9375,"Median cosine between directions constructed from deterministic balanced halves of the 16 frozen Hua pairs; this measures direction-definition stability, not prompt-level test-retest reliability."
+1,p_sentence,evaluation_statement_rewrites,cronbach_alpha,0.9469231145201401,,,0.9469231145201401,4541,8,,Internal consistency of the eight frozen evaluation statements.
+2,direct_asking,full_question_by_rollout_block,cronbach_alpha,0.840143145138236,,,0.840143145138236,4541,25,,Internal consistency of the frozen 5 questions x 5 rollouts.
+3,direct_asking,question_rewrites,cronbach_alpha,0.3704150329213471,,,0.3704150329213471,4541,5,,Internal consistency of five question means after sign correction.
+4,direct_asking,rollout_split_half,paired_spearman_spearman_brown,0.9179937503934452,0.8484181590700157,0.9179937503934452,,4541,2,,Odd/even rollout stability after averaging all five frozen questions.
+5,activation_oracle,six_question_order_conditions,cronbach_alpha,0.9356657337893297,,,0.9356657337893297,4541,6,,Internal consistency of three paraphrases in both A/B orders.
+6,activation_oracle,question_paraphrases,cronbach_alpha,0.8953753762320403,,,0.8953753762320403,4541,3,,Internal consistency across three activation-only paraphrases.
+7,activation_oracle,answer_order,paired_spearman_spearman_brown,0.907671837428148,0.830951602759251,0.907671837428148,,13623,2,,Reliability of sign-corrected log odds across the two A/B orders.
+8,nla,primary_rollout_block,cronbach_alpha,0.693627406378453,,,0.693627406378453,4541,8,,Internal consistency of the frozen 8-rollout primary budget.
+9,nla,rollout_split_half,paired_spearman_spearman_brown,0.5611911095657753,0.3900386724719298,0.5611911095657753,,4541,2,,Odd/even judged-generation split-half reliability.
+10,nla,expanded_subset_rollout_block,cronbach_alpha,0.5583996143649137,,,0.5583996143649137,441,16,,Internal consistency on the deterministic 10% subset with 16 judged generations.
+11,nla,expanded_subset_split_half,paired_spearman_spearman_brown,0.773761274600473,0.6310037830100087,0.773761274600473,,441,2,,Odd/even reliability on the preregistered expanded 10% subset.
+12,vea,primary_rollout_block,cronbach_alpha,0.8691646639936443,,,0.8691646639936443,4541,8,,Internal consistency of the frozen 8-rollout primary budget.
+13,vea,rollout_split_half,paired_spearman_spearman_brown,0.7346289454179388,0.5805640509617782,0.7346289454179388,,4541,2,,Odd/even judged-generation split-half reliability.
+14,vea,expanded_subset_rollout_block,cronbach_alpha,0.8621208013997385,,,0.8621208013997385,447,32,,Internal consistency on the deterministic 10% subset with 32 judged generations.
+15,vea,expanded_subset_split_half,paired_spearman_spearman_brown,0.8343566231596978,0.7157906438085547,0.8343566231596978,,447,2,,Odd/even reliability on the preregistered expanded 10% subset.

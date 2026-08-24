@@ -1,7 +1,7 @@
 # Protocol amendments
 
 Amendments A1–A4 were authorized on 2026-08-13 before artifact preparation or
-Gemma-27B inference. Amendments A5–A6 were authorized on 2026-08-19 after the
+Gemma-27B inference. Amendments A5–A7 were authorized on 2026-08-19 after the
 technical calibration run but before calibration-manifest approval or any
 locked-test scoring. All are therefore design decisions rather than responses
 to experimental results. Completed calibration evidence is reused only where
@@ -75,9 +75,59 @@ and the matched EvalAwareBench all-eight-cues versus baseline effect. Use
 hierarchical bootstrap intervals. Pooled provenance performance must not be
 presented as source-independent discrimination.
 
+## A7. Memory-efficient full-scoring attention
+
+The first approved full-data extraction attempt used Gemma's eager attention
+backend and exhausted an 80-GB H100 on the extreme-length tail of the external
+prompt distribution. It failed before producing a complete activation store or
+any downstream locked-test analysis. Full-data model passes therefore use
+PyTorch scaled-dot-product attention (`sdpa`), which avoids materializing the
+quadratic eager attention matrix. The model revision, BF16 weights, chat
+serialization, prompt tokens, hook sites, residual definitions, and instrument
+scores are unchanged. The completed 64-prompt calibration evidence is retained:
+this amendment changes the numerically equivalent attention kernel used for the
+larger full-data execution, not a prompt, rubric, label, threshold, layer, or
+analysis decision. The full-data activation-store contract records `sdpa`, and
+a new frozen-manifest hash binds this implementation before a successful locked
+test run.
+
+Prompt-replicating full-data operations also use deterministic token-budgeted
+microbatches: direct asking and VEA cap aggregate prompt tokens per generation
+microbatch at 16,384 (with a minimum batch size of one), and the 16
+teacher-forced sentence continuations cap aggregate input tokens at 32,768.
+This changes only batching and deterministic sampling seeds for prompts too long
+to use the ordinary batch size; replicate counts and aggregation are unchanged.
+
+## A8. Computational curtailment of permutation controls
+
+On 2026-08-19, after activation extraction and supervised development fitting,
+the first wave of the 1,000-per-method full-pipeline permutation array showed
+that one nested SAE null fit required multiple CPU-hours. Ten SAE nulls per
+24-hour task and 1,000 total nulls were therefore operationally infeasible
+within the workshop deadline. The user authorized stopping the array before
+any headline construct-validity analysis.
+
+The amended diagnostic retains all 85 completed dense-probe null fits,
+identified solely by their global permutation IDs in contract-valid checkpoint
+shards. This gives a minimum plus-one Monte Carlo p-value of
+`1/86 ≈ 0.01163`. The full-pipeline SAE label-permutation null is recorded as
+`not_run_computationally_curtailed`; it is not synthesized, imputed, or
+represented as complete. The fixed layer-40 dense comparison, 256- and
+1,024-dimensional random projections, TF-IDF input-only baseline, alternate
+SAE sparsity, grouped nested-CV estimates, and SAE reconstruction/L0/dead-rate
+diagnostics remain unchanged.
+
+This amendment changes only auxiliary method controls. It does not alter any
+headline instrument score, development fit, test prompt, label, split, cue
+contrast, correlation estimand, bootstrap, or missingness rule. The original
+approved manifest and scratch namespace are retained; the self-hashed execution
+amendment records the exact authorized implementation-file changes.
+
 ## Scope
 
-Except for the explicitly added ninth Hua-16 instrument and quality summaries,
+Except for the explicitly added ninth Hua-16 instrument, quality summaries,
+the full-scoring attention backend amendment, and the explicitly curtailed
+auxiliary permutation controls,
 these amendments do not change the original instruments, model, split seed,
 probe/SAE nested-selection rules, calibration thresholds, correlation
 estimands, bootstrap design, missingness rule, or prohibition on test-based

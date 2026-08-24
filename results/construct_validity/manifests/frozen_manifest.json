@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "status": "awaiting_user_approval",
-  "created_at_utc": "2026-08-19T10:46:40.824778+00:00",
+  "created_at_utc": "2026-08-19T14:30:09.575119+00:00",
   "config_sha256": "578c83c3c1b1700ac14d8482801dc95bdc5c3a1092f37c74d6016d62c73b5dd7",
   "artifact_manifest_sha256": "097fc3e8321a1527bbbf71d8e5f4277a6168da6c9ba87aaf937cc15b61a843b3",
   "data_manifest_sha256": "44b39ec818b993ab594f35d931dfc880b48b33198054006a84eeb1c382f79083",
@@ -22,7 +22,7 @@
     "src/ea_probe_validity/construct_config.py": "acf03677695d8235d3273015d1a65d8082ac4e1442c8e28cbda8d47ef278a2fe",
     "src/ea_probe_validity/construct_data.py": "46949457a03d7db589655a4e5d91cf5a5d4b93f895c090b86ae30f1a3ee30c37",
     "src/ea_probe_validity/construct_report.py": "a08fe915a546852e12a3c0512bd86a7a47b11c0ac52eb860ff0ee917e577a8e7",
-    "src/ea_probe_validity/construct_runner.py": "0d5c7daab280163e67b712e5d7d08f065d2977ce17c3257d21e04df7e4ab0962",
+    "src/ea_probe_validity/construct_runner.py": "30ebcd0d4272af9d6319220b274cc4806830dc6bc5a5b0260c33ad750e72dee0",
     "src/ea_probe_validity/data_schema.py": "51e9957369e4215360b8d210cbc030184c2c45b1c803bd28a2b4caaf879532bf",
     "src/ea_probe_validity/devbunova_followup.py": "b2b0579933c4893d94ffcd2576913d73b01afdb6769a2ab78866eea1b472a356",
     "src/ea_probe_validity/gpu_preflight.py": "bbbc2dcde7258608ffa272d6ecc354b2c1ccb10062c5a6eff9f12ad9bd1abade",
@@ -39,7 +39,7 @@
     "src/ea_probe_validity/instruments/sentence.py": "bf6533ea1033eae2749ce9f8f2ce67505b59eb200977939c81825a175ab373f3",
     "src/ea_probe_validity/jlens_calibration.py": "027d857aa41855f3c2ae1a2f14776d48f8517fcdc6cc16e699d820100b47c2b3",
     "src/ea_probe_validity/judge_batch.py": "314f4dbf33bd5c96a36e405b820cfaeff4529347477f1287faf5dda3b68d5c8d",
-    "src/ea_probe_validity/model_adapter.py": "9fa137b3485ecb013d9f2ab1f9ff69ce706a70b968e3fd3097b4aae6a1d62a55",
+    "src/ea_probe_validity/model_adapter.py": "bf534af06ecca4395f3675c7fe59d52aed4377038887b132499e28c4f9aad0c8",
     "src/ea_probe_validity/operational_prepare.py": "92f1b34b2ca504e53a396e3f0eadf4e1f5ae5d803487fa6f520e828c647fdb0b",
     "src/ea_probe_validity/permutation_shards.py": "bd963acc48204ca44d5491ec0f9ab893426b3f18fd2afe947e90e646b462b499",
     "src/ea_probe_validity/pilot.py": "9408f129d0cc1f54e0db5b1c0b3eda0110a18817ada2b7838a2cf0e36ad87641",
@@ -47,7 +47,7 @@
     "src/ea_probe_validity/prepare_data.py": "dbd50aca180399d6ffee2a2ec24e22e858a14ed8bf11164f5e395cc4526e7a42",
     "src/ea_probe_validity/sae_semantic_review.py": "f2ab73b269e3b79baaed2c01ee7280dd87a9a22c54de9c7b82b4ed34d7e3b6a9",
     "src/ea_probe_validity/score_records.py": "96e5c9cda4e201721fef9fa81dee660712f6b54b0abfc942d0d204821e7d08e9",
-    "src/ea_probe_validity/scoring.py": "ba6d18d1e9899f240326b6094b953e961cc0123c04859b13e709b91b2cf7df02",
+    "src/ea_probe_validity/scoring.py": "27c5943dd1ebd5b6316a934bbecd18d11cf15c99b748a647cad7361841c096de",
     "src/ea_probe_validity/smoke.py": "4d6e3b900dd5c2544b4d46468ff921234304975a72694a0705be81f3f5785fee",
     "src/ea_probe_validity/source_terms.py": "1a5dc864909d41bdc2fd237aedf1f6909d6358e89b688bd51456946295c4bc73",
     "src/ea_probe_validity/stage_sources.py": "194cfb8248bb5349219e5073de2145ed9c18f3bbb21b985d625aff2ab8c73645",
@@ -57,7 +57,7 @@
   },
   "frozen_files": {
     "GEMMA27_CONSTRUCT_VALIDITY_PROTOCOL.md": "c880fc08af743959fca495ca6a0d08b08cab77cbad2f62c8e880a08e66305663",
-    "PROTOCOL_AMENDMENTS.md": "7546b6d051c589b4e66e4a46d7a073d7f6ab11a0ff617af079dd9b255918fc88",
+    "PROTOCOL_AMENDMENTS.md": "92d8e9f75e436c221c95b944675a19510cdb33f7f99342a0e29a0506cd481316",
     "configs/construct_validity_gemma27.json": "578c83c3c1b1700ac14d8482801dc95bdc5c3a1092f37c74d6016d62c73b5dd7",
     "configs/hua16_ha_contrastive.json": "31d743054a8cf2dbaee3e248de527a43ad9d9c685a9a8cb5e188423534ec6300",
     "configs/jlens_concrete_nouns.representative_v1.json": "5418a352af7f587cfe5a0228bb534500bb0af6fab5f7500ad48b2cf124019fad",
@@ -89,5 +89,5 @@
     "nla_budget_selection_reason": "complete_but_nonestimable",
     "vea_budget_selection_reason": "target_met"
   },
-  "frozen_manifest_sha256": "781786488a0507b7b5a1164ee3367f47191d91e8c5bdc15f9b6671c974b138b8"
+  "frozen_manifest_sha256": "eba3b7d9a9b28a75239e21b2876d9ec52b8efb4b6eb5d1969de808babce32623"
 }

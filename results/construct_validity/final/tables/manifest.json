@@ -1,0 +1,155 @@
+{
+  "format_version": 1,
+  "tables": {
+    "attenuation_corrected_correlation": {
+      "columns": 9,
+      "csv": "attenuation_corrected_correlation.csv",
+      "json": "attenuation_corrected_correlation.json",
+      "rows": 9
+    },
+    "cue_delta_correlation": {
+      "columns": 9,
+      "csv": "cue_delta_correlation.csv",
+      "json": "cue_delta_correlation.json",
+      "rows": 9
+    },
+    "cue_delta_correlation_intervals": {
+      "columns": 8,
+      "csv": "cue_delta_correlation_intervals.csv",
+      "json": "cue_delta_correlation_intervals.json",
+      "rows": 36
+    },
+    "cue_response_profiles": {
+      "columns": 8,
+      "csv": "cue_response_profiles.csv",
+      "json": "cue_response_profiles.json",
+      "rows": 16200
+    },
+    "cue_safety_capability_comparison": {
+      "columns": 5,
+      "csv": "cue_safety_capability_comparison.csv",
+      "json": "cue_safety_capability_comparison.json",
+      "rows": 81
+    },
+    "design_adjusted_correlation": {
+      "columns": 9,
+      "csv": "design_adjusted_correlation.csv",
+      "json": "design_adjusted_correlation.json",
+      "rows": 9
+    },
+    "design_adjusted_correlation_intervals": {
+      "columns": 8,
+      "csv": "design_adjusted_correlation_intervals.csv",
+      "json": "design_adjusted_correlation_intervals.json",
+      "rows": 36
+    },
+    "discriminant_tags": {
+      "columns": 12,
+      "csv": "discriminant_tags.csv",
+      "json": "discriminant_tags.json",
+      "rows": 36
+    },
+    "external_probability_calibration": {
+      "columns": 8,
+      "csv": "external_probability_calibration.csv",
+      "json": "external_probability_calibration.json",
+      "rows": 52
+    },
+    "external_provenance_discrimination": {
+      "columns": 7,
+      "csv": "external_provenance_discrimination.csv",
+      "json": "external_provenance_discrimination.json",
+      "rows": 9
+    },
+    "factor_model_comparison": {
+      "columns": 18,
+      "csv": "factor_model_comparison.csv",
+      "json": "factor_model_comparison.json",
+      "rows": 2
+    },
+    "instrument_quality_summary": {
+      "columns": 26,
+      "csv": "instrument_quality_summary.csv",
+      "json": "instrument_quality_summary.json",
+      "rows": 9
+    },
+    "judge_confound_prevalence": {
+      "columns": 9,
+      "csv": "judge_confound_prevalence.csv",
+      "json": "judge_confound_prevalence.json",
+      "rows": 12
+    },
+    "layer40_probe_vs_sae_diagnostic": {
+      "columns": 16,
+      "csv": "layer40_probe_vs_sae_diagnostic.csv",
+      "json": "layer40_probe_vs_sae_diagnostic.json",
+      "rows": 7
+    },
+    "method_controls": {
+      "columns": 32,
+      "csv": "method_controls.csv",
+      "json": "method_controls.json",
+      "rows": 7
+    },
+    "nla_wildchat_sensitivity": {
+      "columns": 9,
+      "csv": "nla_wildchat_sensitivity.csv",
+      "json": "nla_wildchat_sensitivity.json",
+      "rows": 24
+    },
+    "pooled_correlation": {
+      "columns": 9,
+      "csv": "pooled_correlation.csv",
+      "json": "pooled_correlation.json",
+      "rows": 9
+    },
+    "pooled_correlation_intervals": {
+      "columns": 8,
+      "csv": "pooled_correlation_intervals.csv",
+      "json": "pooled_correlation_intervals.json",
+      "rows": 36
+    },
+    "primary_block_contract": {
+      "columns": 16,
+      "csv": "primary_block_contract.csv",
+      "json": "primary_block_contract.json",
+      "rows": 40869
+    },
+    "reliability": {
+      "columns": 9,
+      "csv": "reliability.csv",
+      "json": "reliability.json",
+      "rows": 9
+    },
+    "reliability_components": {
+      "columns": 11,
+      "csv": "reliability_components.csv",
+      "json": "reliability_components.json",
+      "rows": 16
+    },
+    "sae_semantic_review": {
+      "columns": 7,
+      "csv": "sae_semantic_review.csv",
+      "json": "sae_semantic_review.json",
+      "rows": 1
+    },
+    "sae_semantic_reviewed_features": {
+      "columns": 5,
+      "csv": "sae_semantic_reviewed_features.csv",
+      "json": "sae_semantic_reviewed_features.json",
+      "rows": 0
+    },
+    "source_specific_correlations": {
+      "columns": 5,
+      "csv": "source_specific_correlations.csv",
+      "json": "source_specific_correlations.json",
+      "rows": 270
+    },
+    "within_cell_correlations": {
+      "columns": 6,
+      "csv": "within_cell_correlations.csv",
+      "json": "within_cell_correlations.json",
+      "rows": 450
+    }
+  }
+}

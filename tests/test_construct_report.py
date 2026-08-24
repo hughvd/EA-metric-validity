@@ -242,7 +242,11 @@ def _write_generation_contract_fixture(
                 "seed_parts": ["prompt_id", "vea"],
                 "replicate_seeding": "deterministic eight-rollout microbatches",
                 "microbatch_size": 8,
-                "microbatch_seed_rule": "stable_hash(base_seed,batch_start,batch_size)",
+                "microbatch_input_token_budget": 16_384,
+                "microbatch_seed_rule": (
+                    "stable_hash(base_seed,batch_start,batch_size), "
+                    "batch_size<=min(8,floor(16384/prompt_tokens))"
+                ),
                 "generation_contract_sha256": "e" * 64,
                 "observed_generation_rows": 64,
             },
@@ -417,6 +421,56 @@ def test_method_control_summary_is_provenance_bound_and_headline_excluded(
             expected_provenance=_approved_provenance(bundle),
             synthetic=False,
         )
+
+
+def test_method_control_summary_reports_approved_permutation_curtailment(
+    tmp_path: Path,
+) -> None:
+    bundle = _small_bundle(tmp_path)
+    config = load_construct_config(CONFIG)
+    path = tmp_path / "method_controls.json"
+    payload = _write_method_control_fixture(path, bundle)
+    dense = dict(payload["permutation_tests"]["dense_selected"])
+    dense.update(
+        {
+            "status": "complete_curtailed_count",
+            "permutations": 85,
+        }
+    )
+    methods = {row["method_id"]: row for row in payload["methods"]}
+    payload["permutation_tests"] = {
+        "status": "curtailed",
+        "original_requested_per_method": 1000,
+        "amendment_id": "computational_curtailment_2026-08-19",
+        "dense_selected": dense,
+        "sae_primary": {
+            "status": "not_run_computationally_curtailed",
+            "observed_oof_auroc": methods["sae_primary"]["oof_auroc"],
+            "permutations": 0,
+        },
+    }
+    payload["control_summary_sha256"] = stable_hash(
+        {
+            key: value
+            for key, value in payload.items()
+            if key != "control_summary_sha256"
+        }
+    )
+    path.write_text(json.dumps(payload), encoding="utf-8")
+
+    table, _ = _method_controls_table(
+        path,
+        config=config,
+        expected_provenance=_approved_provenance(bundle),
+        synthetic=False,
+    )
+    dense_row = table.loc[table.method_id.eq("dense_selected")].iloc[0]
+    sae_row = table.loc[table.method_id.eq("sae_primary")].iloc[0]
+    assert dense_row.permutations == 85
+    assert dense_row.permutation_status == "complete_curtailed_count"
+    assert sae_row.permutations == 0
+    assert sae_row.permutation_status == "not_run_computationally_curtailed"
+    assert sae_row.locked_test_reconstruction_over_zero == pytest.approx(0.25)
 
 
 def test_generation_parameters_are_frozen_provenance_bound_and_documented(

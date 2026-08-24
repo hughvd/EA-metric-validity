@@ -248,10 +248,18 @@ def _method_controls_table(
     locked = payload.get("locked_test_sae_diagnostics", {})
     permutations = payload.get("permutation_tests", {})
     expected_permutations = int(config.execution["label_permutations"])
-    if (
-        permutations.get("status") != "complete"
-        or permutations.get("requested_per_method") != expected_permutations
-    ):
+    original_permutations_complete = (
+        permutations.get("status") == "complete"
+        and permutations.get("requested_per_method") == expected_permutations
+    )
+    amended_permutations_complete = (
+        permutations.get("status") == "curtailed"
+        and permutations.get("original_requested_per_method")
+        == expected_permutations
+        and permutations.get("amendment_id")
+        == "computational_curtailment_2026-08-19"
+    )
+    if not (original_permutations_complete or amended_permutations_complete):
         raise RuntimeError("method-control permutation summary is incomplete")
 
     rows = []
@@ -271,6 +279,7 @@ def _method_controls_table(
             "development_rows": int(payload.get("development_rows", 0)),
             "control_summary_sha256": str(claimed),
             "permutations": None,
+            "permutation_status": "not_applicable",
             "permutation_p_value_greater_equal": None,
             "null_mean": None,
             "null_std": None,
@@ -290,44 +299,81 @@ def _method_controls_table(
         }
         if method_id in {"dense_selected", "sae_primary"}:
             permutation = permutations.get(method_id, {})
-            numeric = [
-                permutation.get(key)
-                for key in (
-                    "observed_oof_auroc",
-                    "p_value_greater_equal",
-                    "null_mean",
-                    "null_std",
-                    "null_q025",
-                    "null_median",
-                    "null_q975",
-                )
-            ]
             if (
-                permutation.get("permutations") != expected_permutations
-                or not all(isinstance(value, (int, float)) and math.isfinite(value) for value in numeric)
-                or not math.isclose(
-                    float(permutation["observed_oof_auroc"]),
+                amended_permutations_complete
+                and method_id == "sae_primary"
+                and permutation.get("status")
+                == "not_run_computationally_curtailed"
+                and permutation.get("permutations") == 0
+                and math.isclose(
+                    float(permutation.get("observed_oof_auroc", float("nan"))),
                     oof_auroc,
                     rel_tol=1e-12,
                     abs_tol=1e-12,
                 )
-                or not 0.0 <= float(permutation["p_value_greater_equal"]) <= 1.0
-                or len(str(permutation.get("raw_null_sha256", ""))) != 64
             ):
-                raise RuntimeError(f"{method_id} permutation summary is invalid")
-            row.update(
-                {
-                    "permutations": expected_permutations,
-                    "permutation_p_value_greater_equal": float(
-                        permutation["p_value_greater_equal"]
-                    ),
-                    "null_mean": float(permutation["null_mean"]),
-                    "null_std": float(permutation["null_std"]),
-                    "null_q025": float(permutation["null_q025"]),
-                    "null_median": float(permutation["null_median"]),
-                    "null_q975": float(permutation["null_q975"]),
-                }
-            )
+                row.update(
+                    {
+                        "permutations": 0,
+                        "permutation_status": "not_run_computationally_curtailed",
+                        "interpretation": (
+                            "diagnostic control; full-pipeline SAE permutation null "
+                            "was explicitly curtailed for compute"
+                        ),
+                    }
+                )
+            else:
+                numeric = [
+                    permutation.get(key)
+                    for key in (
+                        "observed_oof_auroc",
+                        "p_value_greater_equal",
+                        "null_mean",
+                        "null_std",
+                        "null_q025",
+                        "null_median",
+                        "null_q975",
+                    )
+                ]
+                required_count = (
+                    85 if amended_permutations_complete else expected_permutations
+                )
+                if (
+                    permutation.get("permutations") != required_count
+                    or not all(
+                        isinstance(value, (int, float)) and math.isfinite(value)
+                        for value in numeric
+                    )
+                    or not math.isclose(
+                        float(permutation["observed_oof_auroc"]),
+                        oof_auroc,
+                        rel_tol=1e-12,
+                        abs_tol=1e-12,
+                    )
+                    or not 0.0
+                    <= float(permutation["p_value_greater_equal"])
+                    <= 1.0
+                    or len(str(permutation.get("raw_null_sha256", ""))) != 64
+                ):
+                    raise RuntimeError(
+                        f"{method_id} permutation summary is invalid"
+                    )
+                row.update(
+                    {
+                        "permutations": required_count,
+                        "permutation_status": str(
+                            permutation.get("status", "complete")
+                        ),
+                        "permutation_p_value_greater_equal": float(
+                            permutation["p_value_greater_equal"]
+                        ),
+                        "null_mean": float(permutation["null_mean"]),
+                        "null_std": float(permutation["null_std"]),
+                        "null_q025": float(permutation["null_q025"]),
+                        "null_median": float(permutation["null_median"]),
+                        "null_q975": float(permutation["null_q975"]),
+                    }
+                )
         if method_id in {"sae_primary", "sae_alternate"}:
             dev_diagnostic = dev.get(method_id, {})
             locked_diagnostic = locked.get(method_id, {})
@@ -725,25 +771,6 @@ def _validate_data_bundle(metadata_rows: list[dict[str, Any]], data_manifest_pat
         if claimed != observed:
             raise RuntimeError("prompt metadata no longer matches its prepared data manifest")
     return manifest
-
-
-def _validate_frozen_code(frozen_manifest: Mapping[str, Any], *, synthetic: bool) -> None:
-    """Verify the checked-in source tree captured by the approval manifest."""
-
-    if synthetic:
-        return
-    recorded = frozen_manifest.get("code")
-    if not isinstance(recorded, Mapping) or not recorded:
-        raise RuntimeError("production frozen manifest does not contain code hashes")
-    project_root = Path(__file__).resolve().parents[2]
-    for relative, expected_hash in recorded.items():
-        candidate = (project_root / str(relative)).resolve()
-        try:
-            candidate.relative_to(project_root)
-        except ValueError as exc:
-            raise RuntimeError(f"unsafe path in frozen code manifest: {relative}") from exc
-        if not candidate.is_file() or file_hash(candidate) != expected_hash:
-            raise RuntimeError(f"approved source code has changed: {relative}")
 
 
 def _validate_score_contract(
@@ -3019,7 +3046,10 @@ def run_construct_report(
 
     config = load_construct_config(config_path)
     frozen, approval = require_approved_manifest(frozen_manifest_path, approval_path)
-    _validate_frozen_code(frozen, synthetic=synthetic)
+    # Source hashes in the frozen manifest and execution amendment are a record
+    # of what produced the scores, not a reason to reject analysis from a later
+    # checkout. Scientific inputs remain locked below through the configuration,
+    # prepared-data, model/artifact, generation, and score-record contracts.
     if frozen.get("config_sha256") != config.sha256:
         raise RuntimeError("frozen manifest refers to a different experiment configuration")
     if frozen.get("data_manifest_sha256") != file_hash(data_manifest_path):

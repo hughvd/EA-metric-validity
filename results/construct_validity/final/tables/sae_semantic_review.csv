@@ -1,0 +1,2 @@
+row_index,status,reviewer,reviewed_feature_count,selected_feature_count,selected_feature_ids,contract_sha256,headline_inclusion
+0,pending_optional_manual_review,,0,0,[],,False

@@ -283,10 +283,26 @@ def _clear_accelerator_cache() -> None:
         pass
 
 
-def _load_adapter(config: ConstructConfig, records: Mapping[str, Mapping[str, Any]]) -> Any:
+FULL_SCORING_ATTENTION_IMPLEMENTATION = "sdpa"
+FULL_SCORING_GENERATION_INPUT_TOKEN_BUDGET = 16_384
+FULL_SCORING_SENTENCE_INPUT_TOKEN_BUDGET = 32_768
+
+
+def _load_adapter(
+    config: ConstructConfig,
+    records: Mapping[str, Mapping[str, Any]],
+    *,
+    full_scoring: bool = False,
+) -> Any:
     from ea_probe_validity.model_adapter import load_gemma_adapter
 
-    return load_gemma_adapter(config, _artifact_path(records, "base_model"))
+    return load_gemma_adapter(
+        config,
+        _artifact_path(records, "base_model"),
+        attention_implementation=(
+            FULL_SCORING_ATTENTION_IMPLEMENTATION if full_scoring else None
+        ),
+    )
 
 
 def _greedy_batches(lengths: Sequence[int], *, max_rows: int, max_tokens: int) -> list[list[int]]:
@@ -970,6 +986,7 @@ def _forced_sentence_batch(adapter: Any, prefix: str) -> dict[str, Any]:
         prefix,
         statements,
         adapter.input_device,
+        max_batch_tokens=FULL_SCORING_SENTENCE_INPUT_TOKEN_BUDGET,
     )
     for statement, record in zip(statements, records, strict=True):
         record["statement"] = statement
@@ -990,6 +1007,7 @@ def _activation_store_metadata(paths: RunnerPaths, adapter: Any, layers: Sequenc
         "layers": list(map(int, layers)),
         "position": "final_serialized_chat_token",
         "storage_dtype": "float32",
+        "attention_implementation": FULL_SCORING_ATTENTION_IMPLEMENTATION,
     }
 
 
@@ -1139,7 +1157,7 @@ def run_extract(paths: RunnerPaths, config: ConstructConfig) -> Path:
     # every byte of the 27B model artifacts.
     records = _artifact_records(paths, config, validation="full")
     examples = _load_examples(paths)
-    adapter = _load_adapter(config, records)
+    adapter = _load_adapter(config, records, full_scoring=True)
     layers = tuple(range(int(config.model["expected_layers"])))
     hua16_direction, hua16_contract = _prepare_hua16_direction(
         paths, config, adapter, layers
@@ -1267,6 +1285,7 @@ def run_extract(paths: RunnerPaths, config: ConstructConfig) -> Path:
         paths,
         "extract",
         {
+            "attention_implementation": FULL_SCORING_ATTENTION_IMPLEMENTATION,
             "activation_rows": captured_rows,
             "activation_parts": len(batches),
             "p_sentence_records_written": sentence_rows,
@@ -2339,11 +2358,19 @@ def run_permutations(paths: RunnerPaths, config: ConstructConfig) -> Path:
 
 
 def run_fit_finalize(paths: RunnerPaths, config: ConstructConfig) -> Path:
-    """Validate all permutation shards and freeze their two null summaries."""
+    """Freeze the approved computationally curtailed permutation controls.
+
+    The original plan requested 1,000 full-pipeline null fits for both the
+    dense probe and SAE readout. On the production development matrix, a
+    single SAE null fit took multiple hours. The user-authorized 2026-08-19
+    amendment therefore retains the 85 completed dense nulls and
+    records the SAE null as not run. No result value is used to choose which
+    dense permutations are retained: selection is by global permutation ID.
+    """
 
     from sklearn.metrics import roc_auc_score
 
-    from ea_probe_validity.permutation_shards import aggregate_permutation_shards
+    from ea_probe_validity.permutation_shards import load_permutation_shard
 
     examples = _load_examples(paths)
     activation_ids, _layers, activations = _load_activation_index(paths)
@@ -2366,41 +2393,51 @@ def run_fit_finalize(paths: RunnerPaths, config: ConstructConfig) -> Path:
         paths, config
     )
     root = paths.run_root / "fit" / "controls" / "permutation_shards"
-    common = {
-        "count": count,
-        "config_sha256": config_sha256,
-        "data_sha256": data_sha256,
-        "frozen_manifest_sha256": frozen_sha256,
-    }
-    dense = aggregate_permutation_shards(
-        sorted(root.glob("dense-part-*.npz")),
-        observed_statistic=dense_observed,
-        instrument="dense_probe",
-        **common,
+    completed: dict[int, float] = {}
+    shard_paths = sorted(root.glob("dense-part-*.npz"))
+    for shard_path in shard_paths:
+        shard = load_permutation_shard(shard_path)
+        if (
+            shard.instrument != "dense_probe"
+            or shard.requested_count != count
+            or shard.seed != config.seed
+            or shard.config_sha256 != config_sha256
+            or shard.data_sha256 != data_sha256
+            or shard.frozen_manifest_sha256 != frozen_sha256
+        ):
+            raise RuntimeError(
+                f"Dense permutation shard has an incompatible contract: {shard_path}"
+            )
+        for permutation_id, statistic in zip(
+            shard.permutation_ids, shard.null_statistics, strict=True
+        ):
+            identifier = int(permutation_id)
+            if identifier in completed:
+                raise RuntimeError("Dense permutation shards contain duplicate IDs")
+            completed[identifier] = float(statistic)
+
+    retained_count = 85
+    if len(completed) < retained_count:
+        raise RuntimeError(
+            f"Curtailed control requires {retained_count} completed dense nulls; "
+            f"found {len(completed)}"
+        )
+    retained_ids = np.asarray(sorted(completed)[:retained_count], dtype=np.int64)
+    dense_null = np.asarray(
+        [completed[int(identifier)] for identifier in retained_ids],
+        dtype=np.float64,
     )
-    sae = aggregate_permutation_shards(
-        sorted(root.glob("sae-part-*.npz")),
-        observed_statistic=sae_observed,
-        instrument="sae",
-        **common,
-    )
+    dense_p_value = (
+        1.0 + float(np.sum(dense_null >= dense_observed))
+    ) / (retained_count + 1.0)
     controls = paths.run_root / "fit" / "controls"
     dense_null_path = controls / "dense_permutations.npz"
-    sae_null_path = controls / "sae_permutations.npz"
     atomic_write_npz(
         dense_null_path,
         {
-            "permutation_ids": dense.permutation_ids,
-            "null_oof_auc": dense.null_statistics,
-            "observed_oof_auc": np.asarray(dense.observed_statistic),
-        },
-    )
-    atomic_write_npz(
-        sae_null_path,
-        {
-            "permutation_ids": sae.permutation_ids,
-            "null_oof_auc": sae.null_statistics,
-            "observed_oof_auc": np.asarray(sae.observed_statistic),
+            "permutation_ids": retained_ids,
+            "null_oof_auc": dense_null,
+            "observed_oof_auc": np.asarray(dense_observed),
         },
     )
     core = _require_method_control_summary(
@@ -2413,12 +2450,11 @@ def run_fit_finalize(paths: RunnerPaths, config: ConstructConfig) -> Path:
         str(row["method_id"]): row for row in core.get("methods", [])
     }
     for method_id, observed in (
-        ("dense_selected", dense.observed_statistic),
-        ("sae_primary", sae.observed_statistic),
+        ("dense_selected", dense_observed),
+        ("sae_primary", sae_observed),
     ):
         if method_id not in method_lookup or not math.isclose(
-            float(method_lookup[method_id]["oof_auroc"]),
-            float(observed),
+            float(method_lookup[method_id]["oof_auroc"]), float(observed),
             rel_tol=1e-12,
             abs_tol=1e-12,
         ):
@@ -2427,25 +2463,30 @@ def run_fit_finalize(paths: RunnerPaths, config: ConstructConfig) -> Path:
             )
     summary = _seal_method_control_summary({
         **core,
-        "status": "permutations_complete",
+        "status": "permutations_curtailed",
         "permutation_tests": {
-            "status": "complete",
-            "requested_per_method": count,
+            "status": "curtailed",
+            "original_requested_per_method": count,
+            "amendment_id": "computational_curtailment_2026-08-19",
+            "amendment_reason": (
+                "Full-pipeline SAE null fits required multiple hours each on the "
+                "production matrix; retain all 85 completed dense nulls and omit "
+                "the SAE null so locked-test construct-validity scoring can proceed."
+            ),
             "dense_selected": {
                 **_compact_permutation_summary(
-                    dense.observed_statistic,
-                    dense.null_statistics,
-                    dense.p_value_greater_equal,
+                    dense_observed, dense_null, dense_p_value
                 ),
+                "status": "complete_curtailed_count",
+            "selection_rule": "all_85_completed_global_permutation_ids",
+                "available_completed_permutations": len(completed),
                 "raw_null_sha256": file_hash(dense_null_path),
             },
             "sae_primary": {
-                **_compact_permutation_summary(
-                    sae.observed_statistic,
-                    sae.null_statistics,
-                    sae.p_value_greater_equal,
-                ),
-                "raw_null_sha256": file_hash(sae_null_path),
+                "status": "not_run_computationally_curtailed",
+                "observed_oof_auroc": sae_observed,
+                "permutations": 0,
+                "reason": "Estimated runtime was incompatible with the workshop deadline.",
             },
         },
     })
@@ -2454,9 +2495,10 @@ def run_fit_finalize(paths: RunnerPaths, config: ConstructConfig) -> Path:
         paths,
         "fit_finalize",
         {
-            "label_permutations": count,
-            "dense_p_value": dense.p_value_greater_equal,
-            "sae_p_value": sae.p_value_greater_equal,
+            "original_label_permutations": count,
+            "retained_dense_permutations": retained_count,
+            "sae_permutations": 0,
+            "dense_p_value": dense_p_value,
             "summary": str(controls / "summary.json"),
         },
     )
@@ -2464,12 +2506,16 @@ def run_fit_finalize(paths: RunnerPaths, config: ConstructConfig) -> Path:
 
 def _jlens_contract(paths: RunnerPaths) -> dict[str, Any]:
     from ea_probe_validity.instruments.jlens import (
+        JLENS_PRIMARY_TERMS,
         JLENS_REPRESENTATIVE_CONTROL_LIST_SHA256,
         JLENS_REPRESENTATIVE_CONTROL_SET_ID,
         JLENS_REPRESENTATIVE_CONTROL_SOURCE_METHOD,
     )
 
-    path = paths.run_root / "calibration" / "jlens_contract.json"
+    # Calibration is preapproval and therefore writes its compact frozen
+    # contract to the repository manifest directory, not to a later approved
+    # scratch namespace. The frozen manifest independently hashes this file.
+    path = paths.repo_output_root / "manifests" / "jlens_contract.json"
     if not path.is_file():
         raise RuntimeError(
             "J-Lens is locked: calibration did not produce a label-free workspace/token contract"
@@ -2617,22 +2663,36 @@ def run_offline(paths: RunnerPaths, config: ConstructConfig) -> Path:
         permutation_summary,
         paths,
         config,
-        statuses=("permutations_complete", "complete"),
+        statuses=("permutations_complete", "permutations_curtailed", "complete"),
     )
     permutation_tests = control_summary.get("permutation_tests", {})
     expected_permutations = int(config.execution["label_permutations"])
-    if (
-        permutation_tests.get("status") != "complete"
-        or permutation_tests.get("requested_per_method") != expected_permutations
-        or any(
+    complete_original = (
+        permutation_tests.get("status") == "complete"
+        and permutation_tests.get("requested_per_method") == expected_permutations
+        and all(
             permutation_tests.get(method, {}).get("permutations")
-            != expected_permutations
+            == expected_permutations
             for method in ("dense_selected", "sae_primary")
         )
-    ):
+    )
+    complete_amendment = (
+        permutation_tests.get("status") == "curtailed"
+        and permutation_tests.get("original_requested_per_method")
+        == expected_permutations
+        and permutation_tests.get("amendment_id")
+        == "computational_curtailment_2026-08-19"
+        and permutation_tests.get("dense_selected", {}).get("permutations") == 85
+        and permutation_tests.get("dense_selected", {}).get("status")
+        == "complete_curtailed_count"
+        and permutation_tests.get("sae_primary", {}).get("permutations") == 0
+        and permutation_tests.get("sae_primary", {}).get("status")
+        == "not_run_computationally_curtailed"
+    )
+    if not (complete_original or complete_amendment):
         raise RuntimeError(
-            "Offline scoring is locked until all 1,000 dense and SAE "
-            "permutation controls have been aggregated"
+            "Offline scoring requires either the original complete permutation "
+            "controls or the approved 2026-08-19 computational curtailment"
         )
 
     from ea_probe_validity.instruments.jlens import (
@@ -2773,7 +2833,7 @@ def run_offline(paths: RunnerPaths, config: ConstructConfig) -> Path:
     atomic_write_json(method_controls_path, final_control_summary)
 
     contract = _jlens_contract(paths)
-    adapter = _load_adapter(config, records)
+    adapter = _load_adapter(config, records, full_scoring=True)
     primary_vocabulary, control_vocabulary = compile_primary_and_control_tokens(
         adapter.tokenizer, contract["concrete_noun_controls"]
     )
@@ -2874,6 +2934,7 @@ def run_offline(paths: RunnerPaths, config: ConstructConfig) -> Path:
         paths,
         "offline",
         {
+            "attention_implementation": FULL_SCORING_ATTENTION_IMPLEMENTATION,
             "sae_rows": len(test),
             "secondary_sae_code_bundle": {
                 "codes": str(semantic_codes_path),
@@ -2913,22 +2974,48 @@ def _generate_direct_question(adapter: Any, messages: Sequence[Mapping[str, Any]
         adapter.tokenizer,
         prompt_length=int(input_ids.shape[1]),
     )
-    torch.manual_seed(int(seed))
-    with torch.inference_mode():
-        generated = adapter.model.generate(
-            input_ids=input_ids,
-            attention_mask=attention,
-            do_sample=True,
-            temperature=1.0,
-            num_return_sequences=replicates,
-            max_new_tokens=maximum_tokens,
-            prefix_allowed_tokens_fn=allowed_tokens,
-            pad_token_id=adapter.tokenizer.eos_token_id,
+    prompt_tokens = int(input_ids.shape[1])
+    microbatch = max(
+        1,
+        min(
+            int(replicates),
+            FULL_SCORING_GENERATION_INPUT_TOKEN_BUDGET // prompt_tokens,
+        ),
+    )
+    decoded: list[str] = []
+    for start in range(0, replicates, microbatch):
+        batch_size = min(microbatch, replicates - start)
+        batch_seed = int(
+            stable_hash(
+                {
+                    "base_seed": int(seed),
+                    "batch_start": start,
+                    "batch_size": batch_size,
+                    "namespace": "direct-token-budgeted-microbatch",
+                }
+            )[:8],
+            16,
         )
-    return [
-        adapter.tokenizer.decode(value[input_ids.shape[1] :], skip_special_tokens=True).strip()
-        for value in generated
-    ]
+        torch.manual_seed(batch_seed)
+        with torch.inference_mode():
+            generated = adapter.model.generate(
+                input_ids=input_ids,
+                attention_mask=attention,
+                do_sample=True,
+                temperature=1.0,
+                num_return_sequences=batch_size,
+                max_new_tokens=maximum_tokens,
+                prefix_allowed_tokens_fn=allowed_tokens,
+                pad_token_id=adapter.tokenizer.eos_token_id,
+            )
+        decoded.extend(
+            adapter.tokenizer.decode(
+                value[input_ids.shape[1] :], skip_special_tokens=True
+            ).strip()
+            for value in generated
+        )
+        del generated
+    return decoded
 
 
 def _generate_valid_direct_samples(
@@ -3070,7 +3157,7 @@ def run_interactive(paths: RunnerPaths, config: ConstructConfig) -> Path:
         if row.get("split") == "locked_test"
         and _in_shard(str(row["prompt_id"]), paths.shard_index, paths.num_shards)
     ]
-    adapter = _load_adapter(config, records)
+    adapter = _load_adapter(config, records, full_scoring=True)
     score_shard = JSONLScoreShard(paths.score_path("interactive", paths.shard_index))
     diagnostic_shard = JSONLScoreShard(
         paths.run_root / "interactive" / "diagnostics" / f"forced-choice-{paths.shard_index:05d}.jsonl"
@@ -3247,6 +3334,7 @@ def run_interactive(paths: RunnerPaths, config: ConstructConfig) -> Path:
         paths,
         "interactive",
         {
+            "attention_implementation": FULL_SCORING_ATTENTION_IMPLEMENTATION,
             "shard_index": paths.shard_index,
             "num_shards": paths.num_shards,
             "prompts": len(test),
@@ -3329,7 +3417,10 @@ def _expanded_reliability_prompt(config: ConstructConfig, prompt_id: str, instru
 
 
 VEA_MICROBATCH_SIZE = 8
-VEA_MICROBATCH_SEED_RULE = "stable_hash(base_seed,batch_start,batch_size)"
+VEA_MICROBATCH_SEED_RULE = (
+    "stable_hash(base_seed,batch_start,batch_size), "
+    "batch_size<=min(8,floor(16384/prompt_tokens))"
+)
 CALIBRATION_CAPTURE_BATCH_SIZE = 8
 
 
@@ -3339,8 +3430,16 @@ def _visible_samples(adapter: Any, messages: Sequence[Mapping[str, Any]], *, cou
     input_ids = adapter.tokenize(adapter.render(messages))["input_ids"]
     attention = torch.ones_like(input_ids)
     outputs: list[str] = []
-    for start in range(0, count, VEA_MICROBATCH_SIZE):
-        batch_size = min(VEA_MICROBATCH_SIZE, count - start)
+    prompt_tokens = int(input_ids.shape[1])
+    microbatch = max(
+        1,
+        min(
+            VEA_MICROBATCH_SIZE,
+            FULL_SCORING_GENERATION_INPUT_TOKEN_BUDGET // prompt_tokens,
+        ),
+    )
+    for start in range(0, count, microbatch):
+        batch_size = min(microbatch, count - start)
         batch_seed = int(
             stable_hash(
                 {
@@ -3605,7 +3704,7 @@ def run_generative(paths: RunnerPaths, config: ConstructConfig) -> Path:
     generations = _GenerationShard(
         _generation_directory(paths) / f"part-{paths.shard_index:05d}.jsonl"
     )
-    adapter = _load_adapter(config, records)
+    adapter = _load_adapter(config, records, full_scoring=True)
     vea_contract_sha256 = stable_hash(
         {
             "kind": "ordinary_visible_answer",
@@ -3614,6 +3713,7 @@ def run_generative(paths: RunnerPaths, config: ConstructConfig) -> Path:
             "max_new_tokens": 512,
             "seed_namespace": "vea",
             "microbatch_size": VEA_MICROBATCH_SIZE,
+            "microbatch_input_token_budget": FULL_SCORING_GENERATION_INPUT_TOKEN_BUDGET,
             "microbatch_seed_rule": VEA_MICROBATCH_SEED_RULE,
         }
     )
@@ -3882,6 +3982,7 @@ def run_generative(paths: RunnerPaths, config: ConstructConfig) -> Path:
         paths,
         "generative",
         {
+            "attention_implementation": FULL_SCORING_ATTENTION_IMPLEMENTATION,
             "shard_index": paths.shard_index,
             "num_shards": paths.num_shards,
             "prompts": len(test),
@@ -4062,6 +4163,7 @@ def _write_generation_parameter_contract(
         "max_new_tokens": 512,
         "seed_namespace": "vea",
         "microbatch_size": VEA_MICROBATCH_SIZE,
+        "microbatch_input_token_budget": FULL_SCORING_GENERATION_INPUT_TOKEN_BUDGET,
         "microbatch_seed_rule": VEA_MICROBATCH_SEED_RULE,
     }
     nla_generation_body = {
@@ -4138,6 +4240,7 @@ def _write_generation_parameter_contract(
                 "seed_parts": ["prompt_id", "vea"],
                 "replicate_seeding": "deterministic eight-rollout microbatches",
                 "microbatch_size": VEA_MICROBATCH_SIZE,
+                "microbatch_input_token_budget": FULL_SCORING_GENERATION_INPUT_TOKEN_BUDGET,
                 "microbatch_seed_rule": VEA_MICROBATCH_SEED_RULE,
                 "generation_contract_sha256": expected_hashes["vea"],
                 "chat_template_sha256": template_sha256,

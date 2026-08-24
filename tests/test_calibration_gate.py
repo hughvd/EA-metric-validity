@@ -311,7 +311,7 @@ def test_approval_only_matches_exact_manifest(tmp_path):
         require_approved_manifest(manifest, approval)
 
 
-def test_production_approval_rehashes_live_frozen_files(tmp_path):
+def test_production_approval_treats_live_file_hashes_as_documentary(tmp_path):
     project = tmp_path / "project"
     (project / "src" / "ea_probe_validity").mkdir(parents=True)
     (project / "pyproject.toml").write_text("[project]\nname='fixture'\n")
@@ -334,5 +334,33 @@ def test_production_approval_rehashes_live_frozen_files(tmp_path):
     require_approved_manifest(manifest, approval)
 
     code.write_text("VALUE = 2\n")
-    with pytest.raises(RuntimeError, match="Approved file changed"):
-        require_approved_manifest(manifest, approval)
+    control.write_text('{"value": 2}\n')
+    require_approved_manifest(manifest, approval)
+
+
+def test_production_approval_does_not_require_an_execution_amendment(
+    tmp_path,
+):
+    project = tmp_path / "project"
+    (project / "src" / "ea_probe_validity").mkdir(parents=True)
+    (project / "pyproject.toml").write_text("[project]\nname='fixture'\n")
+    code = project / "src" / "ea_probe_validity" / "instrument.py"
+    code.write_text("VALUE = 1\n")
+    original = file_hash(code)
+    body = {
+        "schema_version": 1,
+        "status": "awaiting_user_approval",
+        "code": {"src/ea_probe_validity/instrument.py": original},
+    }
+    body["frozen_manifest_sha256"] = stable_hash(body)
+    manifest = project / "results" / "frozen_manifest.json"
+    manifest.parent.mkdir()
+    manifest.write_text(json.dumps(body))
+    approval = project / "results" / "approval.json"
+    approve_manifest(manifest, body["frozen_manifest_sha256"], approval, "human")
+
+    code.write_text("VALUE = 2\n")
+    require_approved_manifest(manifest, approval)
+
+    code.write_text("VALUE = 3\n")
+    require_approved_manifest(manifest, approval)

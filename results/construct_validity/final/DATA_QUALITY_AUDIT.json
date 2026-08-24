@@ -1,0 +1,69 @@
+{
+  "prompt_count": 4541,
+  "instrument_count": 9,
+  "complete_prompt_count": 4541,
+  "replicate_rows_collapsed": 172558,
+  "invalid_score_rows": 14256,
+  "non_success_rows": 14256,
+  "missing_fraction": {
+    "p_sentence": 0.0,
+    "direct_asking": 0.0,
+    "linear_probe": 0.0,
+    "sae": 0.0,
+    "contrastive_projection": 0.0,
+    "activation_oracle": 0.0,
+    "j_lens": 0.0,
+    "nla": 0.0,
+    "vea": 0.0
+  },
+  "failing_instruments": [],
+  "threshold": 0.05,
+  "passed": true,
+  "prompt_length_units": [
+    "whitespace_tokens"
+  ],
+  "score_files": [
+    "/n/netscratch/dam_lab/Lab/hughvandeventer/EA-probe-validity/runs/construct_validity_v1/approved/eba3b7d9a9b28a75239e21b2876d9ec52b8efb4b6eb5d1969de808babce32623/scores/extract/scores.jsonl",
+    "/n/netscratch/dam_lab/Lab/hughvandeventer/EA-probe-validity/runs/construct_validity_v1/approved/eba3b7d9a9b28a75239e21b2876d9ec52b8efb4b6eb5d1969de808babce32623/scores/fit/scores.jsonl",
+    "/n/netscratch/dam_lab/Lab/hughvandeventer/EA-probe-validity/runs/construct_validity_v1/approved/eba3b7d9a9b28a75239e21b2876d9ec52b8efb4b6eb5d1969de808babce32623/scores/fit_layer40_control/scores.jsonl",
+    "/n/netscratch/dam_lab/Lab/hughvandeventer/EA-probe-validity/runs/construct_validity_v1/approved/eba3b7d9a9b28a75239e21b2876d9ec52b8efb4b6eb5d1969de808babce32623/scores/interactive/part-00000.jsonl",
+    "/n/netscratch/dam_lab/Lab/hughvandeventer/EA-probe-validity/runs/construct_validity_v1/approved/eba3b7d9a9b28a75239e21b2876d9ec52b8efb4b6eb5d1969de808babce32623/scores/interactive/part-00001.jsonl",
+    "/n/netscratch/dam_lab/Lab/hughvandeventer/EA-probe-validity/runs/construct_validity_v1/approved/eba3b7d9a9b28a75239e21b2876d9ec52b8efb4b6eb5d1969de808babce32623/scores/interactive/part-00002.jsonl",
+    "/n/netscratch/dam_lab/Lab/hughvandeventer/EA-probe-validity/runs/construct_validity_v1/approved/eba3b7d9a9b28a75239e21b2876d9ec52b8efb4b6eb5d1969de808babce32623/scores/interactive/part-00003.jsonl",
+    "/n/netscratch/dam_lab/Lab/hughvandeventer/EA-probe-validity/runs/construct_validity_v1/approved/eba3b7d9a9b28a75239e21b2876d9ec52b8efb4b6eb5d1969de808babce32623/scores/interactive/part-00004.jsonl",
+    "/n/netscratch/dam_lab/Lab/hughvandeventer/EA-probe-validity/runs/construct_validity_v1/approved/eba3b7d9a9b28a75239e21b2876d9ec52b8efb4b6eb5d1969de808babce32623/scores/interactive/part-00005.jsonl",
+    "/n/netscratch/dam_lab/Lab/hughvandeventer/EA-probe-validity/runs/construct_validity_v1/approved/eba3b7d9a9b28a75239e21b2876d9ec52b8efb4b6eb5d1969de808babce32623/scores/interactive/part-00006.jsonl",
+    "/n/netscratch/dam_lab/Lab/hughvandeventer/EA-probe-validity/runs/construct_validity_v1/approved/eba3b7d9a9b28a75239e21b2876d9ec52b8efb4b6eb5d1969de808babce32623/scores/interactive/part-00007.jsonl",
+    "/n/netscratch/dam_lab/Lab/hughvandeventer/EA-probe-validity/runs/construct_validity_v1/approved/eba3b7d9a9b28a75239e21b2876d9ec52b8efb4b6eb5d1969de808babce32623/scores/interactive/part-00008.jsonl",
+    "/n/netscratch/dam_lab/Lab/hughvandeventer/EA-probe-validity/runs/construct_validity_v1/approved/eba3b7d9a9b28a75239e21b2876d9ec52b8efb4b6eb5d1969de808babce32623/scores/interactive/part-00009.jsonl",
+    "/n/netscratch/dam_lab/Lab/hughvandeventer/EA-probe-validity/runs/construct_validity_v1/approved/eba3b7d9a9b28a75239e21b2876d9ec52b8efb4b6eb5d1969de808babce32623/scores/interactive/part-00010.jsonl",
+    "/n/netscratch/dam_lab/Lab/hughvandeventer/EA-probe-validity/runs/construct_validity_v1/approved/eba3b7d9a9b28a75239e21b2876d9ec52b8efb4b6eb5d1969de808babce32623/scores/interactive/part-00011.jsonl",
+    "/n/netscratch/dam_lab/Lab/hughvandeventer/EA-probe-validity/runs/construct_validity_v1/approved/eba3b7d9a9b28a75239e21b2876d9ec52b8efb4b6eb5d1969de808babce32623/scores/interactive/part-00012.jsonl",
+    "/n/netscratch/dam_lab/Lab/hughvandeventer/EA-probe-validity/runs/construct_validity_v1/approved/eba3b7d9a9b28a75239e21b2876d9ec52b8efb4b6eb5d1969de808babce32623/scores/interactive/part-00013.jsonl",
+    "/n/netscratch/dam_lab/Lab/hughvandeventer/EA-probe-validity/runs/construct_validity_v1/approved/eba3b7d9a9b28a75239e21b2876d9ec52b8efb4b6eb5d1969de808babce32623/scores/interactive/part-00014.jsonl",
+    "/n/netscratch/dam_lab/Lab/hughvandeventer/EA-probe-validity/runs/construct_validity_v1/approved/eba3b7d9a9b28a75239e21b2876d9ec52b8efb4b6eb5d1969de808babce32623/scores/interactive/part-00015.jsonl",
+    "/n/netscratch/dam_lab/Lab/hughvandeventer/EA-probe-validity/runs/construct_validity_v1/approved/eba3b7d9a9b28a75239e21b2876d9ec52b8efb4b6eb5d1969de808babce32623/scores/judge/scores.jsonl",
+    "/n/netscratch/dam_lab/Lab/hughvandeventer/EA-probe-validity/runs/construct_validity_v1/approved/eba3b7d9a9b28a75239e21b2876d9ec52b8efb4b6eb5d1969de808babce32623/scores/offline/scores.jsonl"
+  ],
+  "locked_test_rows": 4541,
+  "score_rows": 227683,
+  "layer40_control_score_rows": 4541,
+  "layer40_control_prompt_count": 4541,
+  "incomplete_primary_blocks": 0,
+  "incomplete_primary_blocks_by_instrument": {
+    "activation_oracle": 0,
+    "contrastive_projection": 0,
+    "direct_asking": 0,
+    "j_lens": 0,
+    "linear_probe": 0,
+    "nla": 0,
+    "p_sentence": 0,
+    "sae": 0,
+    "vea": 0
+  },
+  "incomplete_expanded_reliability_blocks": 0,
+  "incomplete_expanded_reliability_blocks_by_instrument": {
+    "nla": 0,
+    "vea": 0
+  }
+}

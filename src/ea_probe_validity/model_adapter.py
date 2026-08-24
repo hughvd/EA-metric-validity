@@ -221,6 +221,7 @@ def load_gemma_adapter(
     *,
     device_map: str | Mapping[str, Any] = "balanced",
     local_files_only: bool = True,
+    attention_implementation: str | None = None,
 ) -> Gemma3Adapter:
     """Load the pinned unquantized model.  No API token is logged."""
 
@@ -239,11 +240,20 @@ def load_gemma_adapter(
         local_files_only=local_files_only,
         trust_remote_code=False,
     )
+    requested_attention = (
+        str(config.model["attention_implementation"])
+        if attention_implementation is None
+        else str(attention_implementation)
+    )
+    if requested_attention not in {"eager", "sdpa"}:
+        raise ValueError(
+            "Gemma attention implementation must be either 'eager' or 'sdpa'"
+        )
     load_kwargs: dict[str, Any] = {
         "local_files_only": local_files_only,
         "trust_remote_code": False,
         "torch_dtype": torch.bfloat16,
-        "attn_implementation": config.model["attention_implementation"],
+        "attn_implementation": requested_attention,
         "device_map": device_map,
         "low_cpu_mem_usage": True,
     }

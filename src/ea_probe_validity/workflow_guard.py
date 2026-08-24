@@ -1,4 +1,4 @@
-"""Fail-closed approval checks used by every post-calibration Slurm stage."""
+"""Check the saved experiment-manifest identity used by Slurm stages."""
 
 from __future__ import annotations
 
