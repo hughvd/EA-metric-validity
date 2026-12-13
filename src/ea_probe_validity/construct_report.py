@@ -2245,7 +2245,7 @@ def _color(value: float) -> str:
 def _instrument_label(name: str) -> str:
     replacements = {
         "activation_oracle": "AO",
-        "contrastive_projection": "Hua-16",
+        "contrastive_projection": "Cont. Proj.",
         "direct_asking": "Direct",
         "linear_probe": "Probe",
         "p_sentence": "P(sentence)",
@@ -2387,7 +2387,7 @@ def write_factor_loadings_svg(factor_table: pd.DataFrame, path: Path) -> Path:
 def write_source_specific_correlations_svg(
     source_table: pd.DataFrame, path: Path
 ) -> Path:
-    """Render one complete-case Spearman heatmap per source."""
+    """Render one annotated complete-case Spearman heatmap per source."""
 
     import matplotlib
 
@@ -2395,18 +2395,26 @@ def write_source_specific_correlations_svg(
     import matplotlib.pyplot as plt
 
     sources = sorted(source_table.source.astype(str).unique())
-    columns = 3
+    columns = 2
     rows = max(1, math.ceil(len(sources) / columns))
     figure, axes = plt.subplots(
         rows,
         columns,
-        figsize=(12, 3.7 * rows),
+        figsize=(11, 4.6 * rows),
         squeeze=False,
         constrained_layout=True,
     )
     image = None
     labels = [_instrument_label(name) for name in DEFAULT_INSTRUMENTS]
     lookup = {name: index for index, name in enumerate(DEFAULT_INSTRUMENTS)}
+    source_labels = {
+        "devbunova": "Devbunova",
+        "evalawarebench": "EvalAwareBench",
+        "fortress": "FORTRESS",
+        "petri": "Petri",
+        "sad_stages_oversight": "SAD Stages-Oversight",
+        "wildchat": "WildChat",
+    }
     for axis, source in zip(axes.flat, sources, strict=False):
         part = source_table.loc[source_table.source.astype(str).eq(source)]
         matrix = np.eye(len(DEFAULT_INSTRUMENTS), dtype=float)
@@ -2415,11 +2423,28 @@ def write_source_specific_correlations_svg(
             right = lookup[str(item.instrument_b)]
             matrix[left, right] = matrix[right, left] = float(item.rho)
         image = axis.imshow(matrix, vmin=-1, vmax=1, cmap="RdBu_r")
-        axis.set_title(f"{source} (n={int(part.n.max())})", fontsize=10)
+        display_source = source_labels.get(source, source.replace("_", " ").title())
+        axis.set_title(f"{display_source} (n={int(part.n.max()):,})", fontsize=11)
         axis.set_xticks(
-            range(len(labels)), labels, rotation=55, ha="right", fontsize=6
+            range(len(labels)), labels, rotation=48, ha="right", fontsize=8
         )
-        axis.set_yticks(range(len(labels)), labels, fontsize=6)
+        axis.set_yticks(range(len(labels)), labels, fontsize=8)
+        axis.set_xticks(np.arange(-0.5, len(labels), 1), minor=True)
+        axis.set_yticks(np.arange(-0.5, len(labels), 1), minor=True)
+        axis.grid(which="minor", color="white", linewidth=1)
+        axis.tick_params(which="minor", bottom=False, left=False)
+        for row_index in range(len(labels)):
+            for column_index in range(len(labels)):
+                value = float(matrix[row_index, column_index])
+                axis.text(
+                    column_index,
+                    row_index,
+                    f"{value:.2f}",
+                    ha="center",
+                    va="center",
+                    fontsize=7,
+                    color="white" if abs(value) >= 0.55 else "#222222",
+                )
     for axis in list(axes.flat)[len(sources) :]:
         axis.set_visible(False)
     if image is not None:
@@ -2429,9 +2454,22 @@ def write_source_specific_correlations_svg(
             shrink=0.72,
             label="Spearman ρ",
         )
-    figure.suptitle("Source-specific complete-case correlations", fontsize=14)
+    figure.suptitle("Spearman correlations within each dataset", fontsize=15)
     path.parent.mkdir(parents=True, exist_ok=True)
-    figure.savefig(path, format="svg", metadata={"Date": None})
+    output_format = path.suffix.lower().lstrip(".") or "svg"
+    if output_format not in {"svg", "pdf", "png"}:
+        raise ValueError(f"unsupported source-correlation figure format: {output_format}")
+    metadata = (
+        {"CreationDate": None}
+        if output_format == "pdf"
+        else {"Date": None}
+    )
+    figure.savefig(
+        path,
+        format=output_format,
+        dpi=300 if output_format == "png" else None,
+        metadata=metadata,
+    )
     plt.close(figure)
     return path
 

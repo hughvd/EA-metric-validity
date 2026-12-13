@@ -1,0 +1,2 @@
+external_prompt_count,folds,seed,mean_pairwise_kappa,mean_pairwise_agreement,mean_evaluation_call_jaccard,mean_deployment_call_jaccard,threshold_objective,agreement_weighting
+2541,5,20260813,0.07530197126320111,0.557151602606148,0.207884422662843,0.4680279711881401,source_equal_balanced_accuracy,equal_weight_per_prompt

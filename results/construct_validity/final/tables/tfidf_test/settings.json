@@ -1,0 +1,15 @@
+{
+  "train_rows": 4606,
+  "test_rows": 2541,
+  "C": 10.0,
+  "selection": "Previously selected training-CV regularization; no test selection",
+  "ngram_range": [
+    1,
+    2
+  ],
+  "min_df": 1,
+  "sublinear_tf": true,
+  "solver": "liblinear",
+  "random_state": 0,
+  "training_weights": "Original weights normalized to mean one"
+}

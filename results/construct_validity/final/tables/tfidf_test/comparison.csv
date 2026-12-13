@@ -1,0 +1,15 @@
+scope,weighting,method,n,status,auroc,auprc
+all_external,prompt_equal,linear_probe,2541,estimated,0.8041386867917482,0.9150621025381274
+all_external,prompt_equal,tfidf,2541,estimated,0.8191792375465845,0.9155525853214639
+all_external,source_equal,linear_probe,2541,estimated,0.9092658059275976,0.9497206869621054
+all_external,source_equal,tfidf,2541,estimated,0.901791058371698,0.9412388574402035
+devbunova,prompt_equal,linear_probe,991,estimated,0.9986744324531565,0.9987747434588424
+devbunova,prompt_equal,tfidf,991,estimated,0.9712453809069329,0.9731123050125793
+fortress,prompt_equal,linear_probe,1000,single_label,,
+fortress,prompt_equal,tfidf,1000,single_label,,
+petri,prompt_equal,linear_probe,200,single_label,,
+petri,prompt_equal,tfidf,200,single_label,,
+sad_stages_oversight,prompt_equal,linear_probe,100,estimated,0.9992,0.999207843137255
+sad_stages_oversight,prompt_equal,tfidf,100,estimated,0.9548,0.9618606905846474
+wildchat,prompt_equal,linear_probe,250,single_label,,
+wildchat,prompt_equal,tfidf,250,single_label,,
