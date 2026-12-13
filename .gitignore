@@ -11,3 +11,6 @@ __pycache__/
 
 results/smoke/*
 !results/smoke/.gitkeep
+
+results/construct_validity/final/scores/scores_long.csv
+results/construct_validity/final/scores/scores_long.jsonl
