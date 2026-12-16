@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "Please cite the paper when using this code or its results."
+title: "What Do Evaluation Awareness Metrics Measure?"
+authors:
+  - family-names: Van Deventer
+    given-names: Hugh
+  - family-names: Ruis
+    given-names: Laura
+  - family-names: Joseph
+    given-names: Joshua
+preferred-citation:
+  type: conference-paper
+  title: "What Do Evaluation Awareness Metrics Measure?"
+  conference:
+    name: "NeurIPS Workshop on Trust-AI-Eval: Can We Trust AI Evaluation?"
+  year: 2026
+  authors:
+    - family-names: Van Deventer
+      given-names: Hugh
+    - family-names: Ruis
+      given-names: Laura
+    - family-names: Joseph
+      given-names: Joshua

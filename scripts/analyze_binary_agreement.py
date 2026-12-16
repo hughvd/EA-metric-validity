@@ -257,6 +257,7 @@ def main() -> None:
         default=Path("results/construct_validity/final/figures"),
     )
     parser.add_argument("--folds", type=int, default=5)
+    parser.add_argument("--tables-only", action="store_true")
     parser.add_argument("--seed", type=int, default=20260813)
     args = parser.parse_args()
 
@@ -373,6 +374,8 @@ def main() -> None:
         ]
     )
     summary.to_csv(args.output / "summary.csv", index=False)
+    if args.tables_only:
+        return
 
     plot_matrix_pair(
         kappa,
