@@ -1,6 +1,6 @@
-# What Do Evaluation Awareness Metrics Measure?
+# [What Do Evaluation Awareness Metrics Measure?](https://openreview.net/pdf?id=b6pe7P4Y89)
 
-Hugh Van Deventer, Laura Ruis, and Joshua Joseph · NeurIPS 2026 Trust-AI-Eval Workshop
+Hugh Van Deventer, Laura Ruis, and Joshua Joseph · *Can We Trust AI Evaluations* workshop at NeurIPS 2026
 
 Do nine measures of evaluation awareness agree about which prompts look like evaluations to Gemma-3-27B-IT? We compare their rankings and binary classifications on 2,541 labeled test prompts. We also measure how their scores change across 2,000 EvalAwareBench conditions.
 
